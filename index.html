@@ -4,19 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ASTRA GENESIS - 星屑から銀河へ</title>
-  <meta name="description" content="星屑を集めて天体を創造し、無限に広がる星座スキルやビッグバン転生で自分だけの銀河を育てる本格宇宙インクリメンタルゲーム。" />
-  <meta name="theme-color" content="#050814" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ASTRA GENESIS" />
-  <meta property="og:title" content="ASTRA GENESIS - 星屑から銀河へ" />
-  <meta property="og:description" content="星屑を集めて天体を創造し、無限に広がる星座スキルやビッグバン転生で自分だけの銀河を育てる本格宇宙インクリメンタルゲーム。" />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="ASTRA GENESIS - 星屑から銀河へ" />
-  <meta name="twitter:description" content="星屑を集めて天体を創造し、無限に広がる星座スキルやビッグバン転生で自分だけの銀河を育てる本格宇宙インクリメンタルゲーム。" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d1329'/><text x='50' y='74' font-size='68' text-anchor='middle'>🌌</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -194,12 +181,6 @@
 
     <!-- 右：ユーティリティボタン -->
     <div class="flex items-center gap-1 ml-auto">
-      <button id="btn-help" title="遊び方・クレジット" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-amber-300 hover:text-white border border-slate-700/60 transition text-[11px] font-bold">
-        ？
-      </button>
-      <button id="btn-share" title="進行度をSNSでシェア" class="px-2 py-1.5 rounded-lg bg-sky-600/80 hover:bg-sky-500 text-white border border-sky-400/50 transition text-[11px] font-bold">
-        共有
-      </button>
       <button id="btn-bgm" title="宇宙BGM ON/OFF" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-700/60 transition text-xs font-bold flex items-center justify-center w-8 h-8">
         🎵
       </button>
@@ -317,12 +298,15 @@
 
       <!-- タブ1：天体（施設購入） -->
       <div id="tab-facilities" class="tab-content flex-1 flex flex-col overflow-hidden">
-        <div class="px-3 py-2 bg-slate-900/60 border-b border-slate-800/70 flex items-center justify-between shrink-0">
+        <div class="px-3 py-2 bg-slate-900/60 border-b border-slate-800/70 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
           <span class="text-xs font-bold text-slate-300">天体創造（自動生産）</span>
-          <div class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
-            <button data-mult="1" class="mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition">x1</button>
-            <button data-mult="10" class="mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">x10</button>
-            <button data-mult="max" class="mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">MAX</button>
+          <div class="flex items-center gap-0.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+            <button data-mult="1" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition">x1</button>
+            <button data-mult="5" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">x5</button>
+            <button data-mult="10" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">x10</button>
+            <button data-mult="50" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">x50</button>
+            <button data-mult="100" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">x100</button>
+            <button data-mult="max" class="mult-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">MAX</button>
           </div>
         </div>
         <div id="facilities-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
@@ -343,15 +327,27 @@
               <div id="he-panel-count" class="text-lg font-black text-amber-300 tabular-nums">0</div>
             </div>
           </div>
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-500/20">
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-500/20 flex-wrap">
             <div class="text-[11px] text-slate-300">
               次の精製コスト: <strong id="he-refine-cost" class="text-sky-300 tabular-nums">5,000</strong> 星屑
             </div>
-            <div class="flex items-center gap-1.5">
-              <button id="btn-refine-1" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
-                +1 精製
+            <div class="flex flex-wrap items-center gap-1">
+              <button id="btn-refine-1" type="button" class="px-2 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+                +1
               </button>
-              <button id="btn-refine-max" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-500 hover:bg-orange-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+              <button id="btn-refine-5" type="button" class="px-2 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+                +5
+              </button>
+              <button id="btn-refine-10" type="button" class="px-2 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+                +10
+              </button>
+              <button id="btn-refine-50" type="button" class="px-2 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+                +50
+              </button>
+              <button id="btn-refine-100" type="button" class="px-2 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+                +100
+              </button>
+              <button id="btn-refine-max" type="button" class="px-2 py-1.5 rounded-xl text-[11px] font-extrabold bg-orange-500 hover:bg-orange-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
                 MAX
               </button>
             </div>
@@ -609,61 +605,6 @@
         <button id="btn-import-apply" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
           📥 このコードを読み込む
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 遊び方・クレジットモーダル -->
-  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel max-w-md w-full rounded-2xl p-5 border border-sky-400/35 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-          <span>🌌</span><span>ASTRA GENESIS 遊び方ガイド</span>
-        </h3>
-        <button id="btn-help-close" type="button" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
-      </div>
-      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
-        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-          <div class="font-bold text-sky-300 mb-1">1. 星屑を集めて天体を創造</div>
-          <p>宇宙空間をタップして星屑を集め、「🪐 天体」タブから星間塵雲や恒星を購入して自動生産を伸ばしましょう。</p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-          <div class="font-bold text-amber-300 mb-1">2. 元素進化＆無限の星座ツリー</div>
-          <p>「⚛️ 元素」で重元素を精製して施設を上位ティアへ進化。「✨ 星座」では星を解放するたびに新たな宇宙法則が無限に枝分かれします。</p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-          <div class="font-bold text-emerald-300 mb-1">3. 突発イベント＆銀河外探査</div>
-          <p>流れ星の捕捉や不安定な赤色巨星の連打で大量ボーナス獲得。「🚀 探査」では宇宙遺物（アーティファクト）を発見できます。</p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-          <div class="font-bold text-purple-300 mb-1">4. ビッグバン転生＆銀河団</div>
-          <p>累計星屑が1.00Mに達すると「🌌 銀河」からビッグバンを実行可能。ダークマターと完成した銀河のリンク倍率で次の宇宙はさらに加速します。</p>
-        </div>
-      </div>
-      <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-        <span>データはブラウザに自動保存されます</span>
-        <span class="font-bold text-slate-300">ASTRA GENESIS</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- SNSシェアモーダル -->
-  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel max-w-md w-full rounded-2xl p-5 border border-sky-400/35 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-          <span>🚀</span><span>銀河の記録をシェア</span>
-        </h3>
-        <button id="btn-share-close" type="button" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
-      </div>
-      <textarea id="share-textarea" rows="4" readonly class="w-full rounded-xl bg-slate-950/90 border border-slate-700 p-2.5 text-xs text-sky-100 focus:outline-none select-all"></textarea>
-      <div class="flex flex-wrap justify-end gap-2">
-        <button id="btn-share-copy" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 transition">
-          📋 テキストをコピー
-        </button>
-        <a id="btn-share-x" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition inline-flex items-center gap-1">
-          <span>𝕏</span><span>ポストする</span>
-        </a>
       </div>
     </div>
   </div>
@@ -1915,8 +1856,8 @@
     }
 
     function refineHeavyElements(mode) {
-      const amount = mode === 'max' ? getMaxHeRefinable() : 1;
-      if (amount <= 0) return;
+      const amount = mode === 'max' ? getMaxHeRefinable() : Number(mode);
+      if (!amount || amount <= 0) return;
       const cost = getHeBulkCost(amount);
       if (state.stardust >= cost) {
         state.stardust -= cost;
@@ -2372,9 +2313,17 @@
     function updateElementsDOM() {
       document.getElementById('he-panel-count').textContent = formatNumber(state.heavyElements);
       const cost1 = getHeRefineCost();
+      const cost5 = getHeBulkCost(5);
+      const cost10 = getHeBulkCost(10);
+      const cost50 = getHeBulkCost(50);
+      const cost100 = getHeBulkCost(100);
       const maxHe = getMaxHeRefinable();
       document.getElementById('he-refine-cost').textContent = formatNumber(cost1);
       document.getElementById('btn-refine-1').disabled = state.stardust < cost1;
+      document.getElementById('btn-refine-5').disabled = state.stardust < cost5;
+      document.getElementById('btn-refine-10').disabled = state.stardust < cost10;
+      document.getElementById('btn-refine-50').disabled = state.stardust < cost50;
+      document.getElementById('btn-refine-100').disabled = state.stardust < cost100;
       const btnMax = document.getElementById('btn-refine-max');
       btnMax.disabled = maxHe <= 0;
       btnMax.textContent = maxHe > 0 ? `MAX (+${maxHe})` : 'MAX';
@@ -3104,21 +3053,29 @@
       });
 
       // まとめ買い倍率切替
+      const syncMultBtns = () => {
+        document.querySelectorAll('.mult-btn').forEach(b => {
+          const active = String(state.buyMultiplier) === b.dataset.mult;
+          b.className = active
+            ? 'mult-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition'
+            : 'mult-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+        });
+      };
+      syncMultBtns();
       document.querySelectorAll('.mult-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.buyMultiplier = btn.dataset.mult === 'max' ? 'max' : Number(btn.dataset.mult);
-          document.querySelectorAll('.mult-btn').forEach(b => {
-            const active = String(state.buyMultiplier) === b.dataset.mult;
-            b.className = active
-              ? 'mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition'
-              : 'mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
-          });
+          syncMultBtns();
           updateFacilitiesDOM();
         });
       });
 
       // 重元素精製
-      document.getElementById('btn-refine-1').addEventListener('click', () => refineHeavyElements('1'));
+      document.getElementById('btn-refine-1').addEventListener('click', () => refineHeavyElements(1));
+      document.getElementById('btn-refine-5').addEventListener('click', () => refineHeavyElements(5));
+      document.getElementById('btn-refine-10').addEventListener('click', () => refineHeavyElements(10));
+      document.getElementById('btn-refine-50').addEventListener('click', () => refineHeavyElements(50));
+      document.getElementById('btn-refine-100').addEventListener('click', () => refineHeavyElements(100));
       document.getElementById('btn-refine-max').addEventListener('click', () => refineHeavyElements('max'));
 
       // 星座マップのドラッグパン＆ズーム
@@ -3176,44 +3133,6 @@
         const fn = pendingModalAction;
         closeConfirmModal();
         if (fn) fn();
-      });
-
-      // 遊び方・シェアモーダル
-      document.getElementById('btn-help').addEventListener('click', () => {
-        document.getElementById('help-modal').classList.remove('hidden');
-      });
-      document.getElementById('btn-help-close').addEventListener('click', () => {
-        document.getElementById('help-modal').classList.add('hidden');
-      });
-      document.getElementById('help-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'help-modal') e.target.classList.add('hidden');
-      });
-
-      document.getElementById('btn-share').addEventListener('click', () => {
-        const formDef = GALAXY_FORMS.find(f => f.id === state.activeForm) || GALAXY_FORMS[0];
-        const shareText = `🌌 ASTRA GENESIS - 星屑から銀河へ\n形態: ${formDef.icon}${formDef.name} | 総天体数: ${getTotalBodies().toLocaleString()}\n星屑生産: +${formatNumber(getTotalSPS())}/秒 | 転生: ${state.rebirths}回\n#ASTRAGENESIS #ブラウザゲーム`;
-        document.getElementById('share-textarea').value = shareText;
-        const pageUrl = window.location.href.startsWith('http') ? window.location.href : '';
-        const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}${pageUrl ? `&url=${encodeURIComponent(pageUrl)}` : ''}`;
-        document.getElementById('btn-share-x').href = intentUrl;
-        document.getElementById('share-modal').classList.remove('hidden');
-      });
-      document.getElementById('btn-share-close').addEventListener('click', () => {
-        document.getElementById('share-modal').classList.add('hidden');
-      });
-      document.getElementById('share-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'share-modal') e.target.classList.add('hidden');
-      });
-      document.getElementById('btn-share-copy').addEventListener('click', () => {
-        const ta = document.getElementById('share-textarea');
-        ta.focus();
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('📋 シェア用テキストをコピーしました！', 'success');
-        } catch (e) {
-          showToast('コピーに失敗しました', 'warn');
-        }
       });
 
       // セーブデータ移行モーダル
