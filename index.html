@@ -1,0 +1,3402 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASTRA GENESIS - 星屑から銀河へ</title>
+  <meta name="description" content="星屑を集めて天体を創造し、無限に広がる星座スキルやビッグバン転生で自分だけの銀河を育てる本格宇宙インクリメンタルゲーム。" />
+  <meta name="theme-color" content="#050814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ASTRA GENESIS" />
+  <meta property="og:title" content="ASTRA GENESIS - 星屑から銀河へ" />
+  <meta property="og:description" content="星屑を集めて天体を創造し、無限に広がる星座スキルやビッグバン転生で自分だけの銀河を育てる本格宇宙インクリメンタルゲーム。" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ASTRA GENESIS - 星屑から銀河へ" />
+  <meta name="twitter:description" content="星屑を集めて天体を創造し、無限に広がる星座スキルやビッグバン転生で自分だけの銀河を育てる本格宇宙インクリメンタルゲーム。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d1329'/><text x='50' y='74' font-size='68' text-anchor='middle'>🌌</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ベーステーマとスクロール制御 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 30% 30%, #0d1329 0%, #050814 60%, #02030a 100%);
+      color: #e2e8f0;
+    }
+
+    /* ガラスモーフィズムパネル */
+    .glass-panel {
+      background: rgba(10, 15, 34, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(99, 102, 241, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(129, 140, 248, 0.6);
+    }
+
+    /* タブのアクティブ状態 */
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.25));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #f8fafc;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+    }
+
+    /* 施設カード（差分更新による安定したホバー表現） */
+    .facility-card {
+      transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .facility-card.can-buy:hover {
+      transform: translateY(-1px);
+      border-color: rgba(56, 189, 248, 0.7);
+      background-color: rgba(15, 23, 42, 0.92);
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.16);
+    }
+    .facility-card.can-buy:active {
+      transform: scale(0.99);
+    }
+
+    /* キャンバス演出クラス */
+    #canvas-wrapper.supernova-active {
+      box-shadow: inset 0 0 90px rgba(251, 146, 60, 0.45);
+    }
+    #canvas-wrapper.lens-active {
+      box-shadow: inset 0 0 90px rgba(168, 85, 247, 0.45);
+    }
+
+    /* フローティングテキストアニメーション */
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      20% { opacity: 1; transform: translate(-50%, -14px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+    }
+    .floating-text {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      z-index: 40;
+      animation: floatUpFade 0.95s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    /* 星座マップのノード演出 */
+    .skill-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .skill-node:hover {
+      transform: translate(-50%, -50%) scale(1.14);
+      z-index: 20;
+    }
+    .skill-node.selected {
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 22px rgba(56, 189, 248, 0.95);
+      z-index: 25;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(56, 189, 248, 0.55); }
+      50% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.95); }
+    }
+    .skill-node.affordable {
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+
+    /* トーストアニメーション */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-item {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- トップヘッダー：主要リソースとユーティリティ -->
+  <header class="glass-panel shrink-0 z-30 border-b border-indigo-500/25 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+    <!-- 左：タイトル＆主要リソース -->
+    <div class="flex items-center gap-3 flex-wrap">
+      <div class="flex items-center gap-2 pr-2 border-r border-slate-700/70">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 flex items-center justify-center text-base shadow-lg shadow-indigo-500/30">
+          🌌
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-xs sm:text-sm font-black tracking-wider bg-gradient-to-r from-sky-300 via-indigo-200 to-purple-300 bg-clip-text text-transparent">
+            ASTRA GENESIS
+          </h1>
+          <p class="text-[10px] text-slate-400 hidden sm:block">星屑から銀河へ</p>
+        </div>
+      </div>
+
+      <!-- リソースカウンター -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="bg-slate-950/75 border border-sky-500/30 rounded-xl px-2.5 py-1 flex items-center gap-2">
+          <span class="text-base">✨</span>
+          <div class="leading-tight">
+            <div class="text-[10px] text-sky-300/80 font-semibold">星屑 (Stardust)</div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="stardust-display" class="text-sm sm:text-base font-black text-white tabular-nums">0</span>
+              <span id="sps-display" class="text-[10px] font-bold text-emerald-300 tabular-nums">+0/秒</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/75 border border-amber-500/30 rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+          <span class="text-sm">⚛️</span>
+          <div class="leading-tight">
+            <div class="text-[9px] text-amber-300/80 font-semibold">重元素</div>
+            <div id="he-display" class="text-xs sm:text-sm font-extrabold text-amber-200 tabular-nums">0</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/75 border border-purple-500/30 rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+          <span class="text-sm">🕳️</span>
+          <div class="leading-tight">
+            <div class="text-[9px] text-purple-300/80 font-semibold">ダークマター</div>
+            <div id="dm-display" class="text-xs sm:text-sm font-extrabold text-purple-200 tabular-nums">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：ユーティリティボタン -->
+    <div class="flex items-center gap-1 ml-auto">
+      <button id="btn-help" title="遊び方・クレジット" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-amber-300 hover:text-white border border-slate-700/60 transition text-[11px] font-bold">
+        ？
+      </button>
+      <button id="btn-share" title="進行度をSNSでシェア" class="px-2 py-1.5 rounded-lg bg-sky-600/80 hover:bg-sky-500 text-white border border-sky-400/50 transition text-[11px] font-bold">
+        共有
+      </button>
+      <button id="btn-bgm" title="宇宙BGM ON/OFF" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-700/60 transition text-xs font-bold flex items-center justify-center w-8 h-8">
+        🎵
+      </button>
+      <button id="btn-sound" title="効果音 ON/OFF" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-sky-300 border border-slate-700/60 transition text-xs font-bold flex items-center justify-center w-8 h-8">
+        🔊
+      </button>
+      <button id="btn-save" title="手動セーブ" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition text-[11px] font-semibold">
+        保存
+      </button>
+      <button id="btn-save-io" title="セーブ書き出し・読み込み" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-indigo-300 hover:text-white border border-slate-700/60 transition text-[11px] font-semibold">
+        移行
+      </button>
+      <button id="btn-reset" title="データ初期化" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-950/80 text-slate-400 hover:text-rose-300 border border-slate-700/60 transition text-[11px]">
+        初期化
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main id="main-container" class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- 左側／上部：銀河ビジュアルステージ -->
+    <section id="canvas-wrapper" class="relative flex-1 min-h-[36vh] lg:min-h-0 flex items-center justify-center overflow-hidden cursor-pointer">
+      <canvas id="galaxy-canvas" class="w-full h-full block"></canvas>
+
+      <!-- 左上オーバーレイ情報＆イベント通知 -->
+      <div class="absolute top-3 left-3 pointer-events-none flex flex-col gap-1.5 z-10 max-w-[270px]">
+        <div class="glass-panel px-3 py-1.5 rounded-xl text-xs flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+          <span class="text-slate-300">総天体数:</span>
+          <span id="total-bodies-display" class="font-bold text-white tabular-nums">0</span>
+          <span class="text-slate-500">|</span>
+          <span class="text-slate-300">倍率:</span>
+          <span id="global-mult-display" class="font-bold text-emerald-300 tabular-nums">x1.0</span>
+        </div>
+
+        <!-- 挑戦中のチャレンジ宇宙バナー -->
+        <div id="challenge-active-banner" class="hidden pointer-events-auto glass-panel px-3 py-2 rounded-xl text-[11px] border-rose-400/60 bg-rose-950/75 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="challenge-banner-name" class="font-extrabold text-rose-200">⚔️ チャレンジ中</span>
+            <button id="btn-challenge-abandon" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700">中断</button>
+          </div>
+          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+            <div id="challenge-banner-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-200" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-[10px]">
+            <span id="challenge-banner-progress" class="text-rose-100 tabular-nums">0 / 1.50M</span>
+            <button id="btn-challenge-complete" type="button" class="hidden px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black animate-pulse">達成！報酬受取</button>
+          </div>
+        </div>
+
+        <!-- 発動中バフ一覧 -->
+        <div id="active-buffs-bar" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- 突発イベントヒント -->
+        <div id="shooting-star-hint" class="hidden glass-panel px-2.5 py-1 rounded-lg text-[11px] text-amber-200 border-amber-400/50 font-bold">
+          🌠 流れ星が出現！タップして捕捉！
+        </div>
+        <div id="red-giant-hint" class="hidden glass-panel px-2.5 py-1 rounded-lg text-[11px] text-rose-200 border-rose-400/60 font-bold animate-pulse">
+          🔴 不安定な赤色巨星！連打して安定化せよ！
+        </div>
+      </div>
+
+      <!-- 右上：現在の銀河形態＆クリック力 -->
+      <div class="absolute top-3 right-3 pointer-events-none z-10 flex flex-col items-end gap-1.5">
+        <div class="glass-panel px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1.5">
+          <span id="active-form-icon">🌀</span>
+          <span id="active-form-name" class="font-bold text-sky-200">渦巻銀河</span>
+        </div>
+        <div class="glass-panel px-2.5 py-1 rounded-lg text-[10px] text-slate-300">
+          タップ獲得: <strong id="click-power-display" class="text-sky-300 tabular-nums">+1</strong>
+        </div>
+      </div>
+
+      <!-- 下部中央：操作ガイド＆超新星バーストボタン -->
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 pointer-events-none">
+        <button id="btn-supernova" type="button" class="hidden pointer-events-auto px-5 py-2.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 text-white shadow-xl shadow-orange-500/35 border border-amber-200/50 hover:brightness-110 active:scale-95 transition flex items-center gap-2">
+          <span>💥</span>
+          <span id="supernova-btn-text">超新星バースト発動！</span>
+        </button>
+        <div class="text-[11px] text-slate-400/80 bg-slate-950/60 px-3 py-1 rounded-full border border-slate-800/70 backdrop-blur-sm">
+          宇宙空間をタップして星屑を生成
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側／下部：6タブ操作パネル -->
+    <aside class="glass-panel w-full lg:w-[490px] xl:w-[540px] h-[56vh] lg:h-full flex flex-col border-t lg:border-t-0 lg:border-l border-indigo-500/25 z-20 shrink-0">
+
+      <!-- 6タブナビゲーション -->
+      <nav class="grid grid-cols-6 gap-1 p-1.5 bg-slate-950/70 border-b border-slate-800/80 shrink-0">
+        <button data-tab="facilities" class="tab-btn active py-2 px-0.5 rounded-xl border border-transparent text-[10px] sm:text-[11px] font-bold text-slate-300 hover:text-white transition flex flex-col items-center justify-center gap-0.5">
+          <span class="text-sm">🪐</span><span>天体</span>
+        </button>
+        <button data-tab="elements" class="tab-btn py-2 px-0.5 rounded-xl border border-transparent text-[10px] sm:text-[11px] font-bold text-slate-300 hover:text-white transition flex flex-col items-center justify-center gap-0.5 relative">
+          <span class="text-sm">⚛️</span><span>元素</span>
+          <span id="elements-badge" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400"></span>
+        </button>
+        <button data-tab="skills" class="tab-btn py-2 px-0.5 rounded-xl border border-transparent text-[10px] sm:text-[11px] font-bold text-slate-300 hover:text-white transition flex flex-col items-center justify-center gap-0.5 relative">
+          <span class="text-sm">✨</span><span>星座</span>
+          <span id="skill-badge" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-sky-400"></span>
+        </button>
+        <button data-tab="expedition" class="tab-btn py-2 px-0.5 rounded-xl border border-transparent text-[10px] sm:text-[11px] font-bold text-slate-300 hover:text-white transition flex flex-col items-center justify-center gap-0.5 relative">
+          <span class="text-sm">🚀</span><span>探査</span>
+          <span id="expedition-badge" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400"></span>
+        </button>
+        <button data-tab="codex" class="tab-btn py-2 px-0.5 rounded-xl border border-transparent text-[10px] sm:text-[11px] font-bold text-slate-300 hover:text-white transition flex flex-col items-center justify-center gap-0.5">
+          <span class="text-sm">📖</span><span>図鑑</span>
+        </button>
+        <button data-tab="prestige" class="tab-btn py-2 px-0.5 rounded-xl border border-transparent text-[10px] sm:text-[11px] font-bold text-slate-300 hover:text-white transition flex flex-col items-center justify-center gap-0.5 relative">
+          <span class="text-sm">🌌</span><span>銀河</span>
+          <span id="prestige-badge" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-purple-400"></span>
+        </button>
+      </nav>
+
+      <!-- タブ1：天体（施設購入） -->
+      <div id="tab-facilities" class="tab-content flex-1 flex flex-col overflow-hidden">
+        <div class="px-3 py-2 bg-slate-900/60 border-b border-slate-800/70 flex items-center justify-between shrink-0">
+          <span class="text-xs font-bold text-slate-300">天体創造（自動生産）</span>
+          <div class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+            <button data-mult="1" class="mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition">x1</button>
+            <button data-mult="10" class="mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">x10</button>
+            <button data-mult="max" class="mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">MAX</button>
+          </div>
+        </div>
+        <div id="facilities-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+      </div>
+
+      <!-- タブ2：元素（重元素精製＆施設ティア進化） -->
+      <div id="tab-elements" class="tab-content hidden flex-1 overflow-y-auto p-3 space-y-4">
+        <div class="rounded-2xl p-3.5 bg-gradient-to-br from-amber-950/50 via-slate-900/85 to-orange-950/40 border border-amber-500/35">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-amber-200 flex items-center gap-1.5">
+                <span>⚛️</span><span>重元素精製炉 (Heavy Elements)</span>
+              </h2>
+              <p class="text-[11px] text-slate-300 mt-0.5">星屑を核融合圧縮して重元素を生成し、天体施設を上位ティアへ進化させます。</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] text-amber-300/80">所持重元素</div>
+              <div id="he-panel-count" class="text-lg font-black text-amber-300 tabular-nums">0</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-500/20">
+            <div class="text-[11px] text-slate-300">
+              次の精製コスト: <strong id="he-refine-cost" class="text-sky-300 tabular-nums">5,000</strong> 星屑
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-refine-1" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+                +1 精製
+              </button>
+              <button id="btn-refine-max" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-500 hover:bg-orange-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+                MAX
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-300 mb-2 flex items-center gap-1.5">
+            <span>🧬</span><span>天体ティア進化（永続で生産効率を大幅強化）</span>
+          </h3>
+          <div id="evolutions-list" class="space-y-2 pb-2"></div>
+        </div>
+      </div>
+
+      <!-- タブ3：星座（無限プロシージャル・スキルツリー） -->
+      <div id="tab-skills" class="tab-content hidden flex-1 flex flex-col overflow-hidden">
+        <!-- 星座ステータスバー -->
+        <div class="px-3 py-2 bg-slate-900/75 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-1.5 text-[11px] shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sky-300 font-bold">● 重力</span>
+            <span class="text-orange-300 font-bold">● 核融合</span>
+            <span class="text-purple-300 font-bold">● 次元</span>
+          </div>
+          <div class="flex items-center gap-1.5 ml-auto">
+            <span class="text-slate-400">解放: <strong id="skill-unlocked-count" class="text-white tabular-nums">0</strong></span>
+            <span class="text-slate-600">|</span>
+            <span class="text-slate-400">深度: <strong id="skill-max-depth" class="text-sky-300 tabular-nums">0</strong></span>
+            <button id="btn-focus-affordable" type="button" class="px-2 py-0.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 font-bold transition text-[10px]">
+              🎯 検索
+            </button>
+            <button id="btn-bulk-unlock" type="button" class="px-2 py-0.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/50 font-bold transition text-[10px]">
+              ⚡ 一括解放
+            </button>
+          </div>
+        </div>
+
+        <!-- 無限パン＆ズーム対応マップビューポート -->
+        <div id="constellation-viewport" class="relative flex-1 overflow-hidden bg-slate-950/90 cursor-grab active:cursor-grabbing">
+          <div id="constellation-world" class="absolute left-1/2 top-1/2 w-0 h-0">
+            <svg id="constellation-edges" class="overflow-visible pointer-events-none absolute left-0 top-0" width="1" height="1"></svg>
+            <div id="constellation-nodes" class="absolute left-0 top-0"></div>
+          </div>
+
+          <!-- ズームコントロール -->
+          <div class="absolute bottom-3 right-3 z-20 flex flex-col gap-1">
+            <button id="btn-zoom-in" type="button" class="w-8 h-8 rounded-lg glass-panel hover:bg-slate-800 text-white font-black text-sm flex items-center justify-center">＋</button>
+            <button id="btn-zoom-out" type="button" class="w-8 h-8 rounded-lg glass-panel hover:bg-slate-800 text-white font-black text-sm flex items-center justify-center">－</button>
+            <button id="btn-zoom-reset" type="button" class="w-8 h-8 rounded-lg glass-panel hover:bg-slate-800 text-sky-300 font-bold text-xs flex items-center justify-center" title="中央へ戻る">◎</button>
+          </div>
+        </div>
+
+        <!-- 選択中ノード詳細フッター -->
+        <div class="p-3 bg-slate-900/90 border-t border-indigo-500/25 shrink-0">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span id="skill-detail-icon" class="text-base">🌟</span>
+                <h3 id="skill-detail-name" class="text-xs sm:text-sm font-extrabold text-white truncate">原初の星</h3>
+                <span id="skill-detail-tag" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 font-bold">深度 0</span>
+              </div>
+              <p id="skill-detail-desc" class="text-[11px] text-slate-300 mt-0.5 leading-snug">すべての星座の起点。周囲の星を解放すると宇宙法則が無限に枝分かれします。</p>
+              <div id="skill-detail-cost" class="text-[11px] font-bold text-amber-300 mt-1">解放済み</div>
+            </div>
+            <button id="btn-unlock-skill" type="button" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-sky-500 hover:bg-sky-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition shrink-0 shadow-md">
+              解放済み ✓
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- タブ4：銀河外探査＆宇宙遺物（アーティファクト） -->
+      <div id="tab-expedition" class="tab-content hidden flex-1 overflow-y-auto p-3 space-y-4">
+        <div class="rounded-2xl p-3.5 bg-gradient-to-br from-sky-950/60 via-slate-900/90 to-indigo-950/60 border border-sky-500/30">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-sky-200 flex items-center gap-1.5">
+                <span>🚀</span><span>銀河外探査ミッション</span>
+              </h2>
+              <p class="text-[11px] text-slate-300 mt-0.5">探査船を未知の宙域へ派遣し、強力な「宇宙遺物」を持ち帰ります。</p>
+            </div>
+          </div>
+
+          <!-- 進行中の探査状況 -->
+          <div id="expedition-active-box" class="hidden mt-2.5 p-3 rounded-xl bg-slate-950/80 border border-sky-400/40 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span id="exp-active-name" class="font-bold text-sky-200">探査中...</span>
+              <span id="exp-active-timer" class="font-extrabold text-emerald-300 tabular-nums">0秒</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div id="exp-active-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <button id="btn-claim-expedition" type="button" class="hidden w-full py-2 rounded-xl font-extrabold text-xs bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-lg hover:brightness-110 transition">
+              🎁 探査船が帰還！報酬と遺物を受け取る
+            </button>
+          </div>
+
+          <!-- ミッション選択リスト -->
+          <div id="expeditions-list" class="mt-2.5 space-y-2"></div>
+        </div>
+
+        <!-- 宇宙遺物（アーティファクト）装備スロット -->
+        <div class="rounded-2xl p-3.5 bg-slate-900/80 border border-amber-500/30">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-extrabold text-amber-200 flex items-center gap-1.5">
+              <span>🏺</span><span>宇宙遺物スロット（最大3つ装備）</span>
+            </h3>
+            <span id="artifact-slot-count" class="text-[11px] font-bold text-amber-300 tabular-nums">0 / 3</span>
+          </div>
+          <div id="equipped-artifacts-slots" class="grid grid-cols-3 gap-2 mb-3"></div>
+
+          <h4 class="text-[11px] font-bold text-slate-400 mb-2">発見済みの宇宙遺物（重複発見でLvアップ＆効果強化）</h4>
+          <div id="artifacts-inventory" class="space-y-1.5 pb-2"></div>
+        </div>
+      </div>
+
+      <!-- タブ5：図鑑・実績 -->
+      <div id="tab-codex" class="tab-content hidden flex-1 overflow-y-auto p-3 space-y-4">
+        <div class="rounded-2xl p-3.5 bg-slate-900/80 border border-sky-500/25">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-extrabold text-sky-200 flex items-center gap-1.5">
+              <span>🔭</span><span>実在の天体図鑑（1つにつき生産＆DM +10%）</span>
+            </h2>
+            <span id="codex-count-display" class="text-[11px] font-bold text-sky-300 tabular-nums">0 / 8</span>
+          </div>
+          <div id="codex-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="rounded-2xl p-3.5 bg-slate-900/80 border border-emerald-500/25">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-extrabold text-emerald-200 flex items-center gap-1.5">
+              <span>🏆</span><span>実績（1つにつき全生産 +5%）</span>
+            </h2>
+            <span id="ach-count-display" class="text-[11px] font-bold text-emerald-300 tabular-nums">0 / 14</span>
+          </div>
+          <div id="achievements-list" class="space-y-1.5 pb-2"></div>
+        </div>
+      </div>
+
+      <!-- タブ6：銀河・転生 -->
+      <div id="tab-prestige" class="tab-content hidden flex-1 overflow-y-auto p-3 space-y-4">
+
+        <!-- 銀河の形態進化 -->
+        <div class="rounded-2xl p-3.5 bg-slate-900/75 border border-sky-500/25">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-extrabold text-sky-200 flex items-center gap-1.5">
+              <span>🌀</span><span>銀河の形態進化（見た目＆固有ボーナス）</span>
+            </h2>
+          </div>
+          <div id="galaxy-forms-list" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- ビッグバン（転生）パネル -->
+        <div class="rounded-2xl p-3.5 bg-gradient-to-br from-purple-950/60 via-indigo-950/50 to-slate-900/80 border border-purple-500/35 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-purple-200 flex items-center gap-1.5">
+              <span>💥</span><span>ビッグバン（宇宙の再創生）</span>
+            </h2>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">
+              転生回数: <strong id="rebirth-count-display">0</strong>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            現在の宇宙を収縮させて新たなビッグバンを起こします。累計星屑が <strong class="text-white">1.00M</strong> に達すると、永続倍率（1DMにつき+25%）を与えるダークマターを獲得し、現在の銀河を「銀河団」へ保存できます。
+          </p>
+          <div class="grid grid-cols-2 gap-2 text-xs bg-slate-950/70 p-2.5 rounded-xl border border-purple-500/20">
+            <div>
+              <div class="text-[10px] text-slate-400">今回の累計星屑</div>
+              <div id="run-stardust-display" class="font-bold text-white tabular-nums">0</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">獲得予定ダークマター</div>
+              <div id="pending-dm-display" class="font-extrabold text-purple-300 tabular-nums">+0 DM</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="galaxy-name-input" type="text" maxlength="20" placeholder="銀河の名前（空欄で自動命名）" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950/85 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
+            <button id="btn-big-bang" type="button" disabled class="px-4 py-2 rounded-xl font-extrabold text-xs bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:brightness-110 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white shadow-lg transition shrink-0">
+              ビッグバン
+            </button>
+          </div>
+        </div>
+
+        <!-- ダークマターショップ＆自動化 -->
+        <div class="rounded-2xl p-3.5 bg-slate-900/80 border border-purple-500/30">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-extrabold text-purple-200 flex items-center gap-1.5">
+              <span>⚙️</span><span>DMショップ＆自動化（永続アップグレード）</span>
+            </h3>
+            <span id="dm-shop-balance" class="text-[11px] font-bold text-purple-300 tabular-nums">所持: 0 DM</span>
+          </div>
+          <div id="automation-toggles" class="hidden mb-2.5 flex flex-wrap gap-2 p-2 rounded-xl bg-slate-950/70 border border-slate-800"></div>
+          <div id="dm-shop-list" class="space-y-2"></div>
+        </div>
+
+        <!-- チャレンジ宇宙（制約付きビッグバン） -->
+        <div class="rounded-2xl p-3.5 bg-gradient-to-br from-rose-950/40 via-slate-900/80 to-slate-950 border border-rose-500/30">
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="text-xs font-extrabold text-rose-200 flex items-center gap-1.5">
+              <span>⚔️</span><span>チャレンジ宇宙（特殊制約モード）</span>
+            </h3>
+            <span id="challenge-clear-count" class="text-[10px] font-bold text-rose-300">0 / 3 達成</span>
+          </div>
+          <p class="text-[10px] text-slate-400 mb-2.5">特殊な制約下で目標星屑に到達すると、宇宙の法則を書き換える恒久報酬が解放されます。</p>
+          <div id="challenges-list" class="space-y-2"></div>
+        </div>
+
+        <!-- 銀河団（マルチバース）コレクション -->
+        <div class="rounded-2xl p-3.5 bg-slate-900/80 border border-indigo-500/30 pb-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-extrabold text-indigo-200 flex items-center gap-1.5">
+              <span>🌠</span><span>銀河団（1つにつき重力リンク ×1.5倍）</span>
+            </h3>
+            <span id="multiverse-bonus-display" class="text-[11px] font-bold text-indigo-300">x1.00</span>
+          </div>
+          <div id="multiverse-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- カスタム確認モーダル（alert/confirm代替） -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel max-w-sm w-full rounded-2xl p-5 border border-indigo-400/30 shadow-2xl">
+      <h3 id="modal-title" class="text-base font-extrabold text-white mb-2">確認</h3>
+      <p id="modal-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          キャンセル
+        </button>
+        <button id="modal-confirm" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- セーブデータ書き出し／読み込みモーダル -->
+  <div id="save-io-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full rounded-2xl p-5 border border-indigo-400/35 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+          <span>💾</span><span>セーブデータの書き出し・読み込み</span>
+        </h3>
+        <button id="btn-save-io-close" type="button" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-300 leading-relaxed">
+        下のコードをコピーしてバックアップしたり、別のブラウザからコードを貼り付けてデータを復元できます。
+      </p>
+      <textarea id="save-io-textarea" rows="5" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 p-2.5 text-[11px] font-mono text-sky-200 focus:outline-none focus:border-sky-400 select-all" placeholder="ここにセーブコードを貼り付け..."></textarea>
+      <div class="flex flex-wrap justify-end gap-2 pt-1">
+        <button id="btn-export-copy" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">
+          📋 コードをコピー
+        </button>
+        <button id="btn-import-apply" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          📥 このコードを読み込む
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊び方・クレジットモーダル -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full rounded-2xl p-5 border border-sky-400/35 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+          <span>🌌</span><span>ASTRA GENESIS 遊び方ガイド</span>
+        </h3>
+        <button id="btn-help-close" type="button" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div class="font-bold text-sky-300 mb-1">1. 星屑を集めて天体を創造</div>
+          <p>宇宙空間をタップして星屑を集め、「🪐 天体」タブから星間塵雲や恒星を購入して自動生産を伸ばしましょう。</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div class="font-bold text-amber-300 mb-1">2. 元素進化＆無限の星座ツリー</div>
+          <p>「⚛️ 元素」で重元素を精製して施設を上位ティアへ進化。「✨ 星座」では星を解放するたびに新たな宇宙法則が無限に枝分かれします。</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div class="font-bold text-emerald-300 mb-1">3. 突発イベント＆銀河外探査</div>
+          <p>流れ星の捕捉や不安定な赤色巨星の連打で大量ボーナス獲得。「🚀 探査」では宇宙遺物（アーティファクト）を発見できます。</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div class="font-bold text-purple-300 mb-1">4. ビッグバン転生＆銀河団</div>
+          <p>累計星屑が1.00Mに達すると「🌌 銀河」からビッグバンを実行可能。ダークマターと完成した銀河のリンク倍率で次の宇宙はさらに加速します。</p>
+        </div>
+      </div>
+      <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+        <span>データはブラウザに自動保存されます</span>
+        <span class="font-bold text-slate-300">ASTRA GENESIS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SNSシェアモーダル -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full rounded-2xl p-5 border border-sky-400/35 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+          <span>🚀</span><span>銀河の記録をシェア</span>
+        </h3>
+        <button id="btn-share-close" type="button" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+      </div>
+      <textarea id="share-textarea" rows="4" readonly class="w-full rounded-xl bg-slate-950/90 border border-slate-700 p-2.5 text-xs text-sky-100 focus:outline-none select-all"></textarea>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="btn-share-copy" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 transition">
+          📋 テキストをコピー
+        </button>
+        <a id="btn-share-x" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition inline-flex items-center gap-1">
+          <span>𝕏</span><span>ポストする</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知コンテナ -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs"></div>
+
+  <script>
+    // ============================================================================
+    // 1. Web Audio API プロシージャル音響エンジン（効果音＋アンビエント宇宙BGM）
+    // ============================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.bgmEnabled = false;
+        this.bgmNodes = null;
+        this.pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.init();
+          this.playTap();
+        }
+        return this.enabled;
+      }
+
+      startBGM() {
+        if (this.bgmNodes) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const masterGain = this.ctx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, now);
+        masterGain.gain.linearRampToValueAtTime(0.045, now + 2.5);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(340, now);
+        filter.Q.setValueAtTime(1.2, now);
+
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+        lfo.frequency.setValueAtTime(0.07, now);
+        lfoGain.gain.setValueAtTime(140, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+        lfo.start(now);
+
+        const freqs = [65.41, 98.0, 123.47, 146.83];
+        const oscs = freqs.map((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          osc.detune.setValueAtTime((idx - 1.5) * 6, now);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(idx === 0 ? 0.55 : 0.22, now);
+          osc.connect(g);
+          g.connect(filter);
+          osc.start(now);
+          return osc;
+        });
+
+        filter.connect(masterGain);
+        masterGain.connect(this.ctx.destination);
+        this.bgmNodes = { masterGain, filter, lfo, oscs };
+      }
+
+      stopBGM() {
+        if (!this.bgmNodes || !this.ctx) return;
+        const { masterGain, lfo, oscs } = this.bgmNodes;
+        const now = this.ctx.currentTime;
+        try {
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.6);
+          setTimeout(() => {
+            try {
+              lfo.stop();
+              oscs.forEach(o => o.stop());
+            } catch (_) {}
+          }, 650);
+        } catch (_) {}
+        this.bgmNodes = null;
+      }
+
+      toggleBGM() {
+        this.bgmEnabled = !this.bgmEnabled;
+        if (this.bgmEnabled) this.startBGM();
+        else this.stopBGM();
+        return this.bgmEnabled;
+      }
+
+      playTone(freq, duration = 0.14, type = 'sine', volume = 0.08, slideTo = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playTap() {
+        const note = this.pentatonic[Math.floor(Math.random() * this.pentatonic.length)];
+        this.playTone(note, 0.12, 'sine', 0.06, note * 1.03);
+      }
+
+      playBuy() {
+        this.playTone(320, 0.11, 'triangle', 0.08, 480);
+        setTimeout(() => this.playTone(540, 0.13, 'sine', 0.07), 55);
+      }
+
+      playUnlock() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 0.22, 'sine', 0.07), i * 65);
+        });
+      }
+
+      playEventHit() {
+        this.playTone(880, 0.15, 'triangle', 0.09, 1320);
+      }
+
+      playAchievement() {
+        [587.33, 739.99, 880.0, 1174.66].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 0.28, 'triangle', 0.08), i * 75);
+        });
+      }
+
+      playBigBang() {
+        this.playTone(180, 0.9, 'sawtooth', 0.11, 42);
+        setTimeout(() => this.playTone(523.25, 0.7, 'sine', 0.09, 1046.5), 250);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // ============================================================================
+    // 2. マスターデータ定義
+    // ============================================================================
+    const SAVE_KEY = 'astra_genesis_v4_save';
+
+    const FACILITIES_DATA = [
+      {
+        id: 'dust_cloud', name: '星間塵雲', icon: '🌫️', baseCost: 15, baseProd: 0.5,
+        desc: '宇宙空間に漂うガスと塵が重力で緩やかに集まる。',
+        tiers: [
+          { name: '星間塵雲', mult: 1, heCost: 0 },
+          { name: '分子雲コア', mult: 3, heCost: 3 },
+          { name: '星形成領域', mult: 10, heCost: 12 }
+        ]
+      },
+      {
+        id: 'protostar', name: '原始星', icon: '🔸', baseCost: 120, baseProd: 4,
+        desc: '核融合の点火を待つ若く熱い星のタマゴ。',
+        tiers: [
+          { name: '原始星', mult: 1, heCost: 0 },
+          { name: 'おうし座T型星', mult: 3, heCost: 5 },
+          { name: '青色巨星', mult: 10, heCost: 20 }
+        ]
+      },
+      {
+        id: 'main_sequence', name: '主系列星', icon: '☀️', baseCost: 1100, baseProd: 28,
+        desc: '安定した核融合で莫大な光と星屑を生み出す恒星。',
+        tiers: [
+          { name: '主系列星', mult: 1, heCost: 0 },
+          { name: '赤色超巨星', mult: 3, heCost: 10 },
+          { name: 'ウォルフ・ライエ星', mult: 10, heCost: 35 }
+        ]
+      },
+      {
+        id: 'planetary_sys', name: '惑星系', icon: '🪐', baseCost: 12000, baseProd: 190,
+        desc: '恒星の周りを巡る惑星群が重力の調和を生み出す。',
+        tiers: [
+          { name: '惑星系', mult: 1, heCost: 0 },
+          { name: 'ダイソン・スウォーム', mult: 3, heCost: 18 },
+          { name: 'リングワールド星系', mult: 10, heCost: 60 }
+        ]
+      },
+      {
+        id: 'neutron_star', name: '中性子星', icon: '💠', baseCost: 130000, baseProd: 1400,
+        desc: '超新星残骸が極限まで圧縮された超高密度天体。',
+        tiers: [
+          { name: '中性子星', mult: 1, heCost: 0 },
+          { name: '高速パルサー', mult: 3, heCost: 30 },
+          { name: 'マグネター', mult: 10, heCost: 95 }
+        ]
+      },
+      {
+        id: 'binary_system', name: '連星系', icon: '✨', baseCost: 1400000, baseProd: 9800,
+        desc: '2つの恒星が互いの重力を奪い合いながら激しく輝く。',
+        tiers: [
+          { name: '連星系', mult: 1, heCost: 0 },
+          { name: 'X線連星', mult: 3, heCost: 50 },
+          { name: 'キロノヴァ連星', mult: 10, heCost: 150 }
+        ]
+      },
+      {
+        id: 'globular_cluster', name: '球状星団', icon: '🎇', baseCost: 18000000, baseProd: 76000,
+        desc: '数十万の星が球状に密集した壮大な星の要塞。',
+        tiers: [
+          { name: '球状星団', mult: 1, heCost: 0 },
+          { name: '超星団', mult: 3, heCost: 85 },
+          { name: '矮小伴銀河', mult: 10, heCost: 240 }
+        ]
+      },
+      {
+        id: 'supermassive_bh', name: '超大質量ブラックホール', icon: '🕳️', baseCost: 260000000, baseProd: 640000,
+        desc: '銀河の中心核に鎮座し、星々を渦巻かせる究極の重力源。',
+        tiers: [
+          { name: '超大質量ブラックホール', mult: 1, heCost: 0 },
+          { name: '活動銀河核 (AGN)', mult: 3, heCost: 140 },
+          { name: 'クエーサー特異点', mult: 10, heCost: 400 }
+        ]
+      }
+    ];
+
+    const GALAXY_FORMS = [
+      { id: 'spiral', name: '渦巻銀河', icon: '🌀', unlockText: '初期解放', req: () => true, bonus: '全生産 +10%（バランス型）' },
+      { id: 'elliptical', name: '楕円銀河', icon: '🟡', unlockText: '総天体数 50 以上', req: () => getTotalBodies() >= 50, bonus: '自動生産 +35%（放置特化）' },
+      { id: 'barred', name: '棒渦巻銀河', icon: '⚡', unlockText: 'クリック 100回 以上', req: () => state.totalClicks >= 100, bonus: 'クリック獲得 ×2.0倍（操作特化）' },
+      { id: 'ring', name: '環状銀河', icon: '💍', unlockText: '重元素を 10個 以上精製', req: () => state.totalHeRefined >= 10, bonus: '施設コスト -10% ＆ DM獲得 +25%' }
+    ];
+
+    const CODEX_DATA = [
+      { id: 'orion', name: 'オリオン大星雲 (M42)', icon: '🌫️', condText: '星間塵雲を10個所有', check: () => state.facilities.dust_cloud >= 10 },
+      { id: 'pleiades', name: 'プレアデス星団 (M45)', icon: '✨', condText: '原始星を15個所有', check: () => state.facilities.protostar >= 15 },
+      { id: 'sirius', name: 'シリウス連星系', icon: '☀️', condText: '主系列星を20個所有', check: () => state.facilities.main_sequence >= 20 },
+      { id: 'trappist', name: 'TRAPPIST-1 惑星系', icon: '🪐', condText: '惑星系を15個所有', check: () => state.facilities.planetary_sys >= 15 },
+      { id: 'crab', name: 'かに星雲パルサー', icon: '💠', condText: '中性子星を10個所有', check: () => state.facilities.neutron_star >= 10 },
+      { id: 'omega_cen', name: 'オメガ星団', icon: '🎇', condText: '球状星団を5個所有', check: () => state.facilities.globular_cluster >= 5 },
+      { id: 'sgr_a', name: 'いて座A* (銀河中心核)', icon: '🕳️', condText: '超大質量BHを1個所有', check: () => state.facilities.supermassive_bh >= 1 },
+      { id: 'andromeda', name: 'アンドロメダ銀河 (M31)', icon: '🌌', condText: 'ビッグバンを1回以上達成', check: () => state.rebirths >= 1 }
+    ];
+
+    const ACHIEVEMENTS_DATA = [
+      { id: 'ach_click_1', name: '最初の閃光', desc: '星屑を1回タップする', check: () => state.totalClicks >= 1 },
+      { id: 'ach_click_100', name: '星の鍛冶師', desc: '累計100回タップする', check: () => state.totalClicks >= 100 },
+      { id: 'ach_body_10', name: '小さな星団', desc: '総天体数 10 に到達', check: () => getTotalBodies() >= 10 },
+      { id: 'ach_body_100', name: '輝く銀河腕', desc: '総天体数 100 に到達', check: () => getTotalBodies() >= 100 },
+      { id: 'ach_body_300', name: '大銀河の形成', desc: '総天体数 300 に到達', check: () => getTotalBodies() >= 300 },
+      { id: 'ach_sd_10k', name: '星屑の海', desc: '累計 10,000 星屑を獲得', check: () => state.totalStardust >= 10000 },
+      { id: 'ach_sd_1m', name: '百万の輝き', desc: '累計 1.00M 星屑を獲得', check: () => state.totalStardust >= 1000000 },
+      { id: 'ach_sd_1b', name: '銀河級エネルギー', desc: '累計 1.00B 星屑を獲得', check: () => state.totalStardust >= 1e9 },
+      { id: 'ach_he_5', name: '元素の錬金術', desc: '重元素を累計5個精製', check: () => state.totalHeRefined >= 5 },
+      { id: 'ach_tier_1', name: '天体進化', desc: 'いずれかの施設をTier進化させる', check: () => Object.values(state.facilityTiers).some(t => t >= 1) },
+      { id: 'ach_skill_5', name: '星座の描き手', desc: '星座スキルを5個解放する', check: () => getUnlockedSkillCount() >= 5 },
+      { id: 'ach_skill_20', name: '宇宙法則の織手', desc: '星座スキルを20個解放する', check: () => getUnlockedSkillCount() >= 20 },
+      { id: 'ach_star_3', name: '流れ星ハンター', desc: '流れ星を3回キャッチする', check: () => state.stats.shootingStarsCaught >= 3 },
+      { id: 'ach_rebirth_1', name: '新たな宇宙へ', desc: 'ビッグバン（転生）を1回行う', check: () => state.rebirths >= 1 }
+    ];
+
+    const AUTO_GALAXY_NAMES = [
+      'アルカディア銀河', 'セラフィム星雲', 'クロノス渦巻', 'ルミナス・リング',
+      'エリュシオン銀河', 'アストラル・コア', 'オリオンズ・ゲート', 'ノヴァ・プライム'
+    ];
+
+    const DM_SHOP_DATA = [
+      { id: 'auto_buyer', name: 'オートバイヤー', icon: '🤖', cost: 2, desc: '1秒ごとに購入可能な天体施設を自動で買い足します（ON/OFF切替可）。' },
+      { id: 'auto_star', name: '自動重力捕捉', icon: '🧲', cost: 3, desc: '画面に出現した流れ星を自動的にキャッチして報酬を獲得します（ON/OFF切替可）。' },
+      { id: 'memory_keep', name: '記憶の継承', icon: '🧬', cost: 5, desc: 'ビッグバン時に重元素の50%を引き継ぎ、初期星屑 500 から宇宙を開始できます。' },
+      { id: 'fast_expedition', name: '亜空間ワープ航法', icon: '⚡', cost: 8, desc: '銀河外探査ミッションの所要時間を半分（50%）に短縮します。' },
+      { id: 'cosmic_synergy', name: '暗黒物質共鳴', icon: '🌌', cost: 15, desc: 'ショップで消費したDMも生産ボーナスに永続加算され、さらに全生産 ×1.5倍。' }
+    ];
+
+    const CHALLENGES_DATA = [
+      { id: 'no_click', name: '無重力空間', icon: '🧊', constraint: 'クリックによる星屑獲得が完全禁止（0になる）', goal: 1500000, rewardText: '永続で自動生産 ×2.0倍' },
+      { id: 'high_density', name: '超高密度宇宙', icon: '🪨', constraint: '天体施設のコスト上昇率が 1.15 → 1.25 に激化', goal: 2000000, rewardText: '永続で重元素（He）の精製量が 2倍' },
+      { id: 'lone_nebula', name: '孤立した星雲', icon: '🌑', constraint: '流れ星・突発イベント禁止 ＆ 星屑生産が半減（×0.5）', goal: 3000000, rewardText: '星座スキルの分岐率・特異点率アップ ＆ 全生産 ×1.5倍' }
+    ];
+
+    const EXPEDITIONS_DATA = [
+      { id: 'near_nebula', name: '近傍星雲の調査', icon: '🛸', duration: 30, cost: 1000, desc: '近隣の星雲からコモン〜レア宇宙遺物と星屑を持ち帰る。', weights: { common: 65, rare: 30, epic: 5, legend: 0 } },
+      { id: 'deep_void', name: '深淵ボイド探査', icon: '🛰️', duration: 60, cost: 50000, desc: '暗黒宙域へ航行。レア〜エピック遺物と重元素（He）を持ち帰る。', weights: { common: 20, rare: 50, epic: 26, legend: 4 } },
+      { id: 'event_horizon', name: '事象の地平面ダイブ', icon: '🚀', duration: 120, cost: 1000000, desc: '極限重力域への決死探査。エピック〜レジェンド遺物とDMを発見。', weights: { common: 0, rare: 25, epic: 50, legend: 25 } }
+    ];
+
+    const ARTIFACTS_DATA = [
+      { id: 'a_prism', name: '星屑プリズム', icon: '💎', rarity: 'common', baseVal: 150, desc: (v) => `クリック獲得量 +${v}%` },
+      { id: 'a_gyro', name: '重力ジャイロ', icon: '🧭', rarity: 'common', baseVal: 60, desc: (v) => `自動生産量 +${v}%` },
+      { id: 'a_catalyst', name: '核融合触媒', icon: '⚗️', rarity: 'rare', baseVal: 20, desc: (v) => `重元素精製コスト -${Math.min(60, v)}%` },
+      { id: 'a_magnet', name: '彗星磁気コイル', icon: '🧲', rarity: 'rare', baseVal: 120, desc: (v) => `流れ星・イベント報酬 +${v}%` },
+      { id: 'a_click_sps', name: '共鳴クリスタル', icon: '🔮', rarity: 'rare', baseVal: 4, desc: (v) => `秒間生産の +${v}% をクリックに加算` },
+      { id: 'a_chronos', name: 'クロノス時計', icon: '⏳', rarity: 'epic', baseVal: 80, desc: (v) => `全生産量 +${v}%` },
+      { id: 'a_discount', name: '空間折畳コア', icon: '📦', rarity: 'epic', baseVal: 15, desc: (v) => `施設購入コスト -${Math.min(45, v)}%` },
+      { id: 'a_warp', name: '銀河間ビーコン', icon: '📡', rarity: 'epic', baseVal: 40, desc: (v) => `銀河団リンク効果をさらに +${v}% 強化` },
+      { id: 'a_singularity', name: '黄金特異点レンズ', icon: '🌟', rarity: 'legend', baseVal: 150, desc: (v) => `全生産量 +${v}% ＆ DM獲得 +${Math.round(v / 3)}%` }
+    ];
+
+    const RARITY_STYLES = {
+      common: { label: 'コモン', badge: 'bg-slate-700 text-slate-200', border: 'border-slate-600/60' },
+      rare: { label: 'レア', badge: 'bg-sky-500/25 text-sky-300', border: 'border-sky-400/50' },
+      epic: { label: 'エピック', badge: 'bg-purple-500/25 text-purple-300', border: 'border-purple-400/50' },
+      legend: { label: 'レジェンド', badge: 'bg-amber-500/25 text-amber-300', border: 'border-amber-400/60' }
+    };
+
+    // 無限プロシージャル星座ツリー用の名前・効果テンプレート
+    const SKILL_BRANCH_META = {
+      gravity: { label: '重力', color: '#38bdf8', icons: ['🪐', '🌀', '🌌', '🧲', '🌑'], prefixes: ['重力', '降着', '質量', '潮汐', '星団'] },
+      fusion: { label: '核融合', color: '#fb923c', icons: ['☀️', '🔥', '⚡', '☄️', '💥'], prefixes: ['核融合', 'プラズマ', '閃光', '彗星', '超新星'] },
+      dimension: { label: '次元', color: '#c084fc', icons: ['🔮', '⏳', '💎', '🧬', '🕳️'], prefixes: ['時空', '量子', '虚数', '暗黒', '特異点'] }
+    };
+    const SKILL_SUFFIXES = ['共鳴', '収束', '増幅', '領域', '法則', '脈動', '結晶', '波動'];
+
+    // ============================================================================
+    // 3. ゲーム状態管理
+    // ============================================================================
+    const DEFAULT_STATE = {
+      stardust: 0,
+      runStardust: 0,
+      totalStardust: 0,
+      totalClicks: 0,
+      rebirths: 0,
+      darkMatter: 0,
+      totalDmSpent: 0,
+      dmUpgrades: [],
+      automation: { autoBuyer: true, autoStar: true },
+      activeChallenge: null,
+      completedChallenges: [],
+      expedition: null,
+      artifacts: {},
+      equippedArtifacts: [],
+      heavyElements: 0,
+      totalHeRefined: 0,
+      facilities: {
+        dust_cloud: 0, protostar: 0, main_sequence: 0, planetary_sys: 0,
+        neutron_star: 0, binary_system: 0, globular_cluster: 0, supermassive_bh: 0
+      },
+      facilityTiers: {
+        dust_cloud: 0, protostar: 0, main_sequence: 0, planetary_sys: 0,
+        neutron_star: 0, binary_system: 0, globular_cluster: 0, supermassive_bh: 0
+      },
+      skillTree: null,
+      selectedSkillId: 'node_0',
+      unlockedForms: ['spiral'],
+      activeForm: 'spiral',
+      unlockedCodex: [],
+      unlockedAchievements: [],
+      completedGalaxies: [],
+      stats: { shootingStarsCaught: 0, redGiantsStabilized: 0 },
+      buyMultiplier: 1,
+      soundEnabled: true,
+      bgmEnabled: false,
+      lastSaveTime: Date.now()
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    // スキル効果キャッシュ（無限ノードでも軽量化）
+    let skillBonuses = {
+      globalMult: 1,
+      autoMult: 1,
+      clickMult: 1,
+      clickFromSps: 0,
+      costDiscount: 1,
+      heDiscount: 1,
+      shootingStarFreqMult: 1,
+      eventRewardMult: 1,
+      dmMult: 1,
+      supernovaUnlocked: false,
+      supernovaMultBonus: 0,
+      facilityMults: {}
+    };
+
+    // 一時バフ・イベントタイマー
+    let supernovaTimer = 0;
+    let supernovaCooldown = 0;
+    let stabilizedBuffTimer = 0;
+    let lensBuffTimer = 0;
+    let redGiantEvent = null;
+    let shootingStars = [];
+
+    // 星座マップのパン＆ズーム状態
+    let mapPanX = 0;
+    let mapPanY = 0;
+    let mapZoom = 0.95;
+
+    // ============================================================================
+    // 4. フォーマット・通知・モーダルユーティリティ
+    // ============================================================================
+    function formatNumber(num) {
+      if (!isFinite(num) || isNaN(num)) return '0';
+      if (num < 1000) return num < 10 && num % 1 !== 0 ? num.toFixed(1) : Math.floor(num).toLocaleString();
+      const suffixes = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+      const tier = Math.floor(Math.log10(Math.abs(num)) / 3);
+      if (tier >= suffixes.length) return num.toExponential(2);
+      const scaled = num / Math.pow(1000, tier);
+      return scaled.toFixed(scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2) + suffixes[tier];
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'border-sky-400/50 bg-slate-900/95 text-sky-100',
+        success: 'border-emerald-400/55 bg-emerald-950/90 text-emerald-100',
+        warn: 'border-amber-400/60 bg-amber-950/90 text-amber-100',
+        achievement: 'border-purple-400/60 bg-purple-950/95 text-purple-100'
+      };
+      el.className = `toast-item pointer-events-auto px-3.5 py-2 rounded-xl border text-xs font-bold shadow-xl backdrop-blur-md ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 320);
+      }, 3200);
+    }
+
+    let pendingModalAction = null;
+    function openConfirmModal(title, body, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      pendingModalAction = onConfirm;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+      pendingModalAction = null;
+    }
+
+    function spawnFloatingText(x, y, text, color = '#38bdf8') {
+      const el = document.createElement('div');
+      el.className = 'floating-text';
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = color;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    // ============================================================================
+    // 5. 無限プロシージャル星座スキルツリー生成＆集計
+    // ============================================================================
+    function getUnlockedSkillCount() {
+      if (!state.skillTree || !state.skillTree.nodes) return 0;
+      return Object.values(state.skillTree.nodes).filter(n => n.unlocked && n.depth > 0).length;
+    }
+
+    function buildProceduralSkillNode(id, parentId, branch, depth, x, y, angle, forceSupernova = false) {
+      const meta = SKILL_BRANCH_META[branch];
+      const hasLoneReward = state.completedChallenges.includes('lone_nebula');
+      const rareChance = hasLoneReward ? 0.15 : 0.08;
+      const forkChance = hasLoneReward ? 0.50 : 0.25;
+      const isRare = !forceSupernova && depth >= 2 && Math.random() < rareChance;
+      const isFork = (depth % 3 === 0) || Math.random() < forkChance;
+
+      const unlockedCount = state.skillTree ? getUnlockedSkillCount() : 0;
+      const baseCost = Math.floor(120 * Math.pow(2.25, depth - 1) * Math.pow(1.07, unlockedCount) * (isRare ? 1.8 : 1));
+
+      let effect = {};
+      let name = '';
+      let desc = '';
+      let icon = meta.icons[Math.floor(Math.random() * meta.icons.length)];
+
+      if (forceSupernova) {
+        name = '超新星バースト解放';
+        icon = '💥';
+        effect = { type: 'supernova_unlock' };
+        desc = 'アクティブスキル「超新星バースト（15秒間 生産×5倍）」を解放する。';
+      } else if (isRare) {
+        name = `黄金特異点 Lv.${depth}`;
+        icon = '🌟';
+        const val = 50 + depth * 10;
+        effect = { type: 'global_mult', value: val };
+        desc = `【レア特異点】すべての星屑生産量 +${val}%`;
+      } else {
+        const prefix = meta.prefixes[Math.floor(Math.random() * meta.prefixes.length)];
+        const suffix = SKILL_SUFFIXES[Math.floor(Math.random() * SKILL_SUFFIXES.length)];
+        name = `${prefix}${suffix} ${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][Math.min(9, depth - 1)]}`;
+
+        if (branch === 'gravity') {
+          const r = Math.random();
+          if (r < 0.55) {
+            const val = 25 + depth * 5;
+            effect = { type: 'auto_mult', value: val };
+            desc = `すべての天体施設の自動生産量 +${val}%`;
+          } else {
+            const fac = FACILITIES_DATA[Math.min(FACILITIES_DATA.length - 1, Math.floor(Math.random() * Math.min(FACILITIES_DATA.length, depth + 2)))];
+            const val = 60 + depth * 15;
+            effect = { type: 'facility_mult', facilityId: fac.id, value: val };
+            desc = `「${fac.name}」の生産効率 +${val}%`;
+          }
+        } else if (branch === 'fusion') {
+          const r = Math.random();
+          if (r < 0.45) {
+            const val = 75 + depth * 20;
+            effect = { type: 'click_mult', value: val };
+            desc = `タップ1回あたりの星屑獲得量 +${val}%`;
+          } else if (r < 0.72) {
+            const val = 2 + Math.floor(depth / 2);
+            effect = { type: 'click_sps', value: val };
+            desc = `秒間生産の +${val}% をタップ獲得量に加算`;
+          } else if (r < 0.88) {
+            const val = 30 + depth * 10;
+            effect = { type: 'event_reward', value: val };
+            desc = `流れ星＆赤色巨星の報酬 +${val}%`;
+          } else {
+            effect = { type: 'supernova_boost', value: 2 };
+            desc = `超新星バーストの生産倍率をさらに +2倍`;
+          }
+        } else {
+          const r = Math.random();
+          if (r < 0.4) {
+            const val = 5;
+            effect = { type: 'cost_discount', value: val };
+            desc = `天体施設の購入コスト -${val}%（乗算適用）`;
+          } else if (r < 0.7) {
+            const val = 20 + depth * 4;
+            effect = { type: 'global_mult', value: val };
+            desc = `全生産量（自動・タップ両方） +${val}%`;
+          } else if (r < 0.88) {
+            const val = 10;
+            effect = { type: 'he_discount', value: val };
+            desc = `重元素の精製コスト -${val}%`;
+          } else {
+            const val = 15 + depth * 3;
+            effect = { type: 'dm_mult', value: val };
+            desc = `ビッグバン時のダークマター獲得量 +${val}%`;
+          }
+        }
+      }
+
+      return {
+        id, parentId, branch, depth, x, y, angle,
+        name, icon, desc, cost: baseCost,
+        unlocked: false, isRare, isFork, effect
+      };
+    }
+
+    function createInitialSkillTree() {
+      const root = {
+        id: 'node_0', parentId: null, branch: 'core', depth: 0,
+        x: 0, y: 0, angle: 0,
+        name: '原初の星', icon: '🌟',
+        desc: 'すべての星座の起点。周囲の星を解放すると宇宙法則が無限に枝分かれします。',
+        cost: 0, unlocked: true, isRare: false, isFork: true, effect: { type: 'none' }
+      };
+
+      const tree = { nodes: { node_0: root }, edges: [], nextId: 1 };
+      const initialDirs = [
+        { branch: 'gravity', angle: -Math.PI / 2, forceSupernova: false },
+        { branch: 'fusion', angle: Math.PI / 6, forceSupernova: true },
+        { branch: 'dimension', angle: (5 * Math.PI) / 6, forceSupernova: false }
+      ];
+
+      initialDirs.forEach(d => {
+        const nid = `node_${tree.nextId++}`;
+        const dist = 92;
+        const nx = Math.round(Math.cos(d.angle) * dist);
+        const ny = Math.round(Math.sin(d.angle) * dist);
+        tree.nodes[nid] = buildProceduralSkillNode(nid, 'node_0', d.branch, 1, nx, ny, d.angle, d.forceSupernova);
+        tree.edges.push({ from: 'node_0', to: nid });
+      });
+
+      return tree;
+    }
+
+    function findNonOverlappingPos(parent, baseAngle, dist) {
+      const nodes = Object.values(state.skillTree.nodes);
+      const minGap = 62;
+      for (let attempt = 0; attempt < 18; attempt++) {
+        const offset = attempt === 0 ? 0 : (attempt % 2 === 1 ? 1 : -1) * Math.ceil(attempt / 2) * 0.24;
+        const ang = baseAngle + offset;
+        const r = dist + Math.floor(attempt / 6) * 26;
+        const x = Math.round(parent.x + Math.cos(ang) * r);
+        const y = Math.round(parent.y + Math.sin(ang) * r);
+        const collides = nodes.some(n => Math.hypot(n.x - x, n.y - y) < minGap);
+        if (!collides) return { x, y, angle: ang };
+      }
+      const fallbackDist = dist + 45;
+      return {
+        x: Math.round(parent.x + Math.cos(baseAngle) * fallbackDist),
+        y: Math.round(parent.y + Math.sin(baseAngle) * fallbackDist),
+        angle: baseAngle
+      };
+    }
+
+    function spawnChildNodesFor(parentNode) {
+      const count = parentNode.isFork ? 2 : 1;
+      const spread = 0.52;
+      for (let i = 0; i < count; i++) {
+        const targetAngle = count === 1
+          ? parentNode.angle + (Math.random() - 0.5) * 0.35
+          : parentNode.angle + (i === 0 ? -spread : spread) + (Math.random() - 0.5) * 0.15;
+        const pos = findNonOverlappingPos(parentNode, targetAngle, 86);
+        const nid = `node_${state.skillTree.nextId++}`;
+        const child = buildProceduralSkillNode(nid, parentNode.id, parentNode.branch, parentNode.depth + 1, pos.x, pos.y, pos.angle, false);
+        state.skillTree.nodes[nid] = child;
+        state.skillTree.edges.push({ from: parentNode.id, to: nid });
+      }
+    }
+
+    function recalculateSkillBonuses() {
+      const b = {
+        globalMult: 1,
+        autoMult: 1,
+        clickMult: 1,
+        clickFromSps: 0,
+        costDiscount: 1,
+        heDiscount: 1,
+        shootingStarFreqMult: 1,
+        eventRewardMult: 1,
+        dmMult: 1,
+        supernovaUnlocked: false,
+        supernovaMultBonus: 0,
+        facilityMults: {}
+      };
+      if (state.skillTree && state.skillTree.nodes) {
+        Object.values(state.skillTree.nodes).forEach(n => {
+          if (!n.unlocked || !n.effect) return;
+          const e = n.effect;
+          switch (e.type) {
+            case 'global_mult': b.globalMult *= (1 + e.value / 100); break;
+            case 'auto_mult': b.autoMult *= (1 + e.value / 100); break;
+            case 'click_mult': b.clickMult *= (1 + e.value / 100); break;
+            case 'click_sps': b.clickFromSps += e.value / 100; break;
+            case 'cost_discount': b.costDiscount *= (1 - e.value / 100); break;
+            case 'he_discount': b.heDiscount *= (1 - e.value / 100); break;
+            case 'event_reward': b.eventRewardMult *= (1 + e.value / 100); b.shootingStarFreqMult *= 1.08; break;
+            case 'dm_mult': b.dmMult *= (1 + e.value / 100); break;
+            case 'supernova_unlock': b.supernovaUnlocked = true; break;
+            case 'supernova_boost': b.supernovaMultBonus += e.value; break;
+            case 'facility_mult':
+              b.facilityMults[e.facilityId] = (b.facilityMults[e.facilityId] || 1) * (1 + e.value / 100);
+              break;
+          }
+        });
+      }
+      skillBonuses = b;
+    }
+
+    // ============================================================================
+    // 6. 生産量・コスト・倍率計算
+    // ============================================================================
+    function getTotalBodies() {
+      return Object.values(state.facilities).reduce((sum, c) => sum + c, 0);
+    }
+
+    function hasDmUpgrade(id) {
+      return state.dmUpgrades.includes(id);
+    }
+
+    function getArtifactValue(def, level) {
+      return Math.round(def.baseVal * (1 + (level - 1) * 0.25));
+    }
+
+    function getArtifactBonuses() {
+      const b = {
+        globalMult: 1, autoMult: 1, clickMult: 1, costDiscount: 1,
+        heDiscount: 1, eventMult: 1, clickFromSps: 0, multiverseBoost: 1, dmMult: 1
+      };
+      for (const id of state.equippedArtifacts) {
+        const lv = state.artifacts[id] || 0;
+        if (lv <= 0) continue;
+        const def = ARTIFACTS_DATA.find(a => a.id === id);
+        if (!def) continue;
+        const v = getArtifactValue(def, lv);
+        switch (id) {
+          case 'a_prism': b.clickMult *= (1 + v / 100); break;
+          case 'a_gyro': b.autoMult *= (1 + v / 100); break;
+          case 'a_catalyst': b.heDiscount *= (1 - Math.min(60, v) / 100); break;
+          case 'a_magnet': b.eventMult *= (1 + v / 100); break;
+          case 'a_click_sps': b.clickFromSps += v / 100; break;
+          case 'a_chronos': b.globalMult *= (1 + v / 100); break;
+          case 'a_discount': b.costDiscount *= (1 - Math.min(45, v) / 100); break;
+          case 'a_warp': b.multiverseBoost *= (1 + v / 100); break;
+          case 'a_singularity':
+            b.globalMult *= (1 + v / 100);
+            b.dmMult *= (1 + Math.round(v / 3) / 100);
+            break;
+        }
+      }
+      return b;
+    }
+
+    function getDarkMatterMultiplier() {
+      const effectiveDM = state.darkMatter + (hasDmUpgrade('cosmic_synergy') ? state.totalDmSpent : 0);
+      return 1 + (effectiveDM * 0.25);
+    }
+
+    function getAchievementMultiplier() {
+      return 1 + (state.unlockedAchievements.length * 0.05);
+    }
+
+    function getCodexMultiplier() {
+      return 1 + (state.unlockedCodex.length * 0.10);
+    }
+
+    function getMultiverseMultiplier() {
+      const base = Math.pow(1.5, state.completedGalaxies.length);
+      if (state.completedGalaxies.length === 0) return 1;
+      return base * getArtifactBonuses().multiverseBoost;
+    }
+
+    function getSupernovaMultiplier() {
+      if (supernovaTimer <= 0) return 1;
+      return 5 + skillBonuses.supernovaMultBonus;
+    }
+
+    function getGlobalMultiplier() {
+      const art = getArtifactBonuses();
+      let mult = getDarkMatterMultiplier()
+        * getAchievementMultiplier()
+        * getCodexMultiplier()
+        * getMultiverseMultiplier()
+        * getSupernovaMultiplier()
+        * skillBonuses.globalMult
+        * art.globalMult;
+
+      if (hasDmUpgrade('cosmic_synergy')) mult *= 1.5;
+      if (state.completedChallenges.includes('lone_nebula')) mult *= 1.5;
+      if (state.activeChallenge === 'lone_nebula') mult *= 0.5;
+      if (stabilizedBuffTimer > 0) mult *= 3;
+      if (state.activeForm === 'spiral') mult *= 1.10;
+      return mult;
+    }
+
+    function getFacilityProduction(facilityId) {
+      const def = FACILITIES_DATA.find(f => f.id === facilityId);
+      const count = state.facilities[facilityId] || 0;
+      if (!def || count === 0) return 0;
+
+      const art = getArtifactBonuses();
+      const tierIdx = state.facilityTiers[facilityId] || 0;
+      const tierMult = def.tiers[tierIdx].mult;
+      let prod = def.baseProd * count * tierMult;
+
+      if (state.activeForm === 'elliptical') prod *= 1.35;
+      if (state.completedChallenges.includes('no_click')) prod *= 2.0;
+      prod *= skillBonuses.autoMult * art.autoMult;
+      if (skillBonuses.facilityMults[facilityId]) {
+        prod *= skillBonuses.facilityMults[facilityId];
+      }
+      return prod * getGlobalMultiplier();
+    }
+
+    function getTotalSPS() {
+      let total = 0;
+      for (const f of FACILITIES_DATA) total += getFacilityProduction(f.id);
+      return total;
+    }
+
+    function getClickPower() {
+      if (state.activeChallenge === 'no_click') return 0;
+      const art = getArtifactBonuses();
+      let power = 1 * skillBonuses.clickMult * art.clickMult;
+      if (state.activeForm === 'barred') power *= 2;
+      if (lensBuffTimer > 0) power *= 10;
+      power *= getGlobalMultiplier();
+
+      const totalClickFromSps = skillBonuses.clickFromSps + art.clickFromSps;
+      if (totalClickFromSps > 0) power += getTotalSPS() * totalClickFromSps;
+      return Math.max(1, power);
+    }
+
+    function getCostDiscount() {
+      const art = getArtifactBonuses();
+      let disc = skillBonuses.costDiscount * art.costDiscount;
+      if (state.activeForm === 'ring') disc *= 0.90;
+      return Math.max(0.1, disc);
+    }
+
+    function getFacilityGrowthRate() {
+      return state.activeChallenge === 'high_density' ? 1.25 : 1.15;
+    }
+
+    function getFacilityCost(facilityId, amount = 1) {
+      const def = FACILITIES_DATA.find(f => f.id === facilityId);
+      const owned = state.facilities[facilityId] || 0;
+      const growthRate = getFacilityGrowthRate();
+      const discount = getCostDiscount();
+
+      if (amount === 1) {
+        return Math.floor(def.baseCost * Math.pow(growthRate, owned) * discount);
+      }
+      const firstCost = def.baseCost * Math.pow(growthRate, owned) * discount;
+      return Math.floor(firstCost * (Math.pow(growthRate, amount) - 1) / (growthRate - 1));
+    }
+
+    function getMaxBuyable(facilityId) {
+      const def = FACILITIES_DATA.find(f => f.id === facilityId);
+      const owned = state.facilities[facilityId] || 0;
+      const growthRate = getFacilityGrowthRate();
+      const discount = getCostDiscount();
+      const firstCost = def.baseCost * Math.pow(growthRate, owned) * discount;
+
+      if (state.stardust < firstCost) return 0;
+      const max = Math.floor(Math.log(1 + (state.stardust * (growthRate - 1)) / firstCost) / Math.log(growthRate));
+      return Math.max(1, max);
+    }
+
+    function getHeRefineCost() {
+      const art = getArtifactBonuses();
+      return Math.max(100, Math.floor(5000 * Math.pow(1.18, state.totalHeRefined) * skillBonuses.heDiscount * art.heDiscount));
+    }
+
+    function getHeBulkCost(amount) {
+      if (amount <= 0) return 0;
+      const first = getHeRefineCost();
+      const r = 1.18;
+      return Math.floor(first * (Math.pow(r, amount) - 1) / (r - 1));
+    }
+
+    function getMaxHeRefinable() {
+      const first = getHeRefineCost();
+      if (state.stardust < first) return 0;
+      const r = 1.18;
+      return Math.max(1, Math.floor(Math.log(1 + (state.stardust * (r - 1)) / first) / Math.log(r)));
+    }
+
+    function getPendingDarkMatter() {
+      if (state.runStardust < 1000000) return 0;
+      const art = getArtifactBonuses();
+      let dm = Math.floor(Math.pow(state.runStardust / 1000000, 0.55));
+      let dmMult = (1 + (state.unlockedCodex.length * 0.10)) * skillBonuses.dmMult * art.dmMult;
+      if (state.activeForm === 'ring') dmMult *= 1.25;
+      return Math.max(1, Math.floor(dm * dmMult));
+    }
+
+    function addStardust(amount) {
+      if (amount <= 0) return;
+      state.stardust += amount;
+      state.runStardust += amount;
+      state.totalStardust += amount;
+    }
+
+    // ============================================================================
+    // 7. 銀河Canvasビジュアル＆パーティクルエンジン
+    // ============================================================================
+    const canvas = document.getElementById('galaxy-canvas');
+    const ctx = canvas.getContext('2d');
+    let bgStars = [];
+    let galaxyStars = [];
+    let burstParticles = [];
+    let clickRipples = [];
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      bgStars = [];
+      for (let i = 0; i < 110; i++) {
+        bgStars.push({
+          x: Math.random() * rect.width,
+          y: Math.random() * rect.height,
+          r: Math.random() * 1.4 + 0.3,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function createGalaxyStar(index) {
+      const arm = index % 4;
+      const distNorm = Math.pow(Math.random(), 0.72);
+      const colors = ['#7dd3fc', '#a5b4fc', '#f0abfc', '#fde68a', '#ffffff', '#67e8f9'];
+      return {
+        arm,
+        distNorm,
+        angleOffset: (Math.random() - 0.5) * 0.9,
+        ellipseAngle: Math.random() * Math.PI * 2,
+        ringOffset: (Math.random() - 0.5) * 0.18,
+        size: Math.random() * 2.1 + 0.8,
+        speed: (0.18 + (1 - distNorm) * 0.45) * (Math.random() * 0.3 + 0.85),
+        color: colors[Math.floor(Math.random() * colors.length)],
+        twinkle: Math.random() * Math.PI * 2
+      };
+    }
+
+    function syncGalaxyVisualStars(forceReset = false) {
+      const target = Math.min(420, 22 + getTotalBodies() * 3);
+      if (forceReset) galaxyStars = [];
+      while (galaxyStars.length < target) {
+        galaxyStars.push(createGalaxyStar(galaxyStars.length));
+      }
+      if (galaxyStars.length > target) {
+        galaxyStars.length = target;
+      }
+    }
+
+    function createBurstParticles(x, y, color = '#38bdf8', count = 12) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 130;
+        burstParticles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.65 + Math.random() * 0.35,
+          maxLife: 1.0,
+          size: Math.random() * 2.5 + 1.2,
+          color
+        });
+      }
+    }
+
+    function spawnShootingStar() {
+      const rect = canvas.getBoundingClientRect();
+      const fromLeft = Math.random() < 0.5;
+      shootingStars.push({
+        x: fromLeft ? -20 : rect.width + 20,
+        y: 50 + Math.random() * (rect.height * 0.65),
+        vx: (fromLeft ? 1 : -1) * (140 + Math.random() * 90),
+        vy: 35 + Math.random() * 45
+      });
+      updateShootingStarHint();
+    }
+
+    function updateShootingStarHint() {
+      document.getElementById('shooting-star-hint').classList.toggle('hidden', shootingStars.length === 0);
+    }
+
+    function spawnRedGiantEvent() {
+      if (redGiantEvent) return;
+      const rect = canvas.getBoundingClientRect();
+      redGiantEvent = {
+        x: rect.width * (0.22 + Math.random() * 0.56),
+        y: rect.height * (0.25 + Math.random() * 0.5),
+        clicksLeft: 6,
+        timer: 14
+      };
+      document.getElementById('red-giant-hint').classList.remove('hidden');
+      showToast('🔴 不安定な赤色巨星が出現！連打で安定化せよ！', 'warn');
+    }
+
+    function spawnGravityLensEvent() {
+      lensBuffTimer = 15;
+      document.getElementById('canvas-wrapper').classList.add('lens-active');
+      sound.playEventHit();
+      showToast('🔮 重力レンズ現象発生！15秒間クリック倍率 ×10倍！', 'achievement');
+    }
+
+    function renderGalaxyCanvas(dt, timeSec) {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.min(w, h) * 0.41;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 背景の遠景星々
+      for (const s of bgStars) {
+        const alpha = 0.25 + 0.45 * Math.sin(timeSec * 1.4 + s.phase);
+        ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 完成済み銀河団（マルチバース）を遠景に描画
+      state.completedGalaxies.slice(0, 8).forEach((g, idx) => {
+        const ang = (idx / Math.max(1, Math.min(8, state.completedGalaxies.length))) * Math.PI * 2 + timeSec * 0.04;
+        const gx = cx + Math.cos(ang) * (maxR * 1.15);
+        const gy = cy + Math.sin(ang) * (maxR * 0.82);
+        const grad = ctx.createRadialGradient(gx, gy, 1, gx, gy, 18);
+        grad.addColorStop(0, 'rgba(196, 181, 253, 0.85)');
+        grad.addColorStop(0.5, 'rgba(99, 102, 241, 0.25)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 18, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 中央ネビュラ（銀河形態ごとに色調を変化）
+      const formColors = {
+        spiral: ['rgba(56, 189, 248, 0.30)', 'rgba(99, 102, 241, 0.14)'],
+        elliptical: ['rgba(251, 191, 36, 0.32)', 'rgba(249, 115, 22, 0.14)'],
+        barred: ['rgba(168, 85, 247, 0.30)', 'rgba(56, 189, 248, 0.14)'],
+        ring: ['rgba(45, 212, 191, 0.28)', 'rgba(236, 72, 153, 0.14)']
+      };
+      const [c1, c2] = formColors[state.activeForm] || formColors.spiral;
+      const nebula = ctx.createRadialGradient(cx, cy, 8, cx, cy, maxR * 1.05);
+      nebula.addColorStop(0, supernovaTimer > 0 ? 'rgba(251, 146, 60, 0.55)' : c1);
+      nebula.addColorStop(0.55, c2);
+      nebula.addColorStop(1, 'rgba(2, 6, 23, 0)');
+      ctx.fillStyle = nebula;
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR * 1.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 銀河の星々を描画
+      const rotSpeed = supernovaTimer > 0 ? 2.6 : 1.0;
+      for (const s of galaxyStars) {
+        let sx, sy;
+        const rot = timeSec * s.speed * rotSpeed;
+
+        if (state.activeForm === 'elliptical') {
+          const r = s.distNorm * maxR * 0.92;
+          const a = s.ellipseAngle + rot * 0.55;
+          sx = cx + Math.cos(a) * r;
+          sy = cy + Math.sin(a) * r * 0.68;
+        } else if (state.activeForm === 'ring') {
+          const r = (0.68 + s.ringOffset) * maxR;
+          const a = s.ellipseAngle + rot * 0.85;
+          sx = cx + Math.cos(a) * r;
+          sy = cy + Math.sin(a) * r * 0.82;
+        } else if (state.activeForm === 'barred') {
+          const r = s.distNorm * maxR;
+          const armBase = (s.arm % 2) * Math.PI;
+          const twist = s.distNorm < 0.35 ? 0 : (s.distNorm - 0.35) * 4.2;
+          const a = armBase + twist + s.angleOffset * 0.55 + rot * 0.7;
+          sx = cx + Math.cos(a) * r;
+          sy = cy + Math.sin(a) * r * 0.78;
+        } else {
+          // 渦巻銀河（デフォルト）
+          const r = s.distNorm * maxR;
+          const armBase = (s.arm / 4) * Math.PI * 2;
+          const a = armBase + s.distNorm * 4.4 + s.angleOffset + rot * 0.75;
+          sx = cx + Math.cos(a) * r;
+          sy = cy + Math.sin(a) * r * 0.80;
+        }
+
+        const tw = 0.55 + 0.45 * Math.sin(timeSec * 3 + s.twinkle);
+        ctx.globalAlpha = tw;
+        ctx.fillStyle = supernovaTimer > 0 ? '#fde68a' : s.color;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 銀河コア／超大質量ブラックホール
+      const bodies = getTotalBodies();
+      const coreR = Math.min(28, 10 + Math.sqrt(bodies) * 0.9);
+      const coreGlow = ctx.createRadialGradient(cx, cy, coreR * 0.4, cx, cy, coreR * 2.8);
+      coreGlow.addColorStop(0, '#ffffff');
+      coreGlow.addColorStop(0.35, supernovaTimer > 0 ? '#fb923c' : '#38bdf8');
+      coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = coreGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (state.facilities.supermassive_bh > 0) {
+        ctx.fillStyle = '#020617';
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 0.85, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 重力レンズリング演出
+      if (lensBuffTimer > 0) {
+        ctx.strokeStyle = `rgba(192, 132, 252, ${0.4 + 0.3 * Math.sin(timeSec * 8)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxR * 0.52 + Math.sin(timeSec * 4) * 8, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 赤色巨星イベント描画
+      if (redGiantEvent) {
+        redGiantEvent.timer -= dt;
+        if (redGiantEvent.timer <= 0) {
+          redGiantEvent = null;
+          document.getElementById('red-giant-hint').classList.add('hidden');
+        } else {
+          const pulse = 22 + Math.sin(timeSec * 14) * 5;
+          const rgGrad = ctx.createRadialGradient(redGiantEvent.x, redGiantEvent.y, 3, redGiantEvent.x, redGiantEvent.y, pulse * 1.9);
+          rgGrad.addColorStop(0, '#fff1f2');
+          rgGrad.addColorStop(0.4, '#f43f5e');
+          rgGrad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+          ctx.fillStyle = rgGrad;
+          ctx.beginPath();
+          ctx.arc(redGiantEvent.x, redGiantEvent.y, pulse * 1.9, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`連打 ${redGiantEvent.clicksLeft}`, redGiantEvent.x, redGiantEvent.y + 4);
+        }
+      }
+
+      // 流れ星描画＆移動
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - s.vx * 0.16, s.y - s.vy * 0.16);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (s.x < -80 || s.x > w + 80 || s.y > h + 80) {
+          shootingStars.splice(i, 1);
+          updateShootingStarHint();
+        }
+      }
+
+      // クリック波紋
+      for (let i = clickRipples.length - 1; i >= 0; i--) {
+        const rp = clickRipples[i];
+        rp.r += 110 * dt;
+        rp.alpha -= 1.6 * dt;
+        if (rp.alpha <= 0) {
+          clickRipples.splice(i, 1);
+        } else {
+          ctx.strokeStyle = `rgba(56, 189, 248, ${rp.alpha.toFixed(2)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // パーティクル
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          burstParticles.splice(i, 1);
+        } else {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // ============================================================================
+    // 8. ユーザーアクション（クリック・購入・精製・スキル・転生・探査・チャレンジ）
+    // ============================================================================
+    function handleCanvasClick(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      // 1. 赤色巨星イベントの連打判定
+      if (redGiantEvent && Math.hypot(redGiantEvent.x - x, redGiantEvent.y - y) < 48) {
+        redGiantEvent.clicksLeft--;
+        sound.playEventHit();
+        createBurstParticles(redGiantEvent.x, redGiantEvent.y, '#fb7185', 14);
+        if (redGiantEvent.clicksLeft <= 0) {
+          const art = getArtifactBonuses();
+          const reward = Math.max(getClickPower() * 40, getTotalSPS() * 30, 500) * skillBonuses.eventRewardMult * art.eventMult;
+          addStardust(reward);
+          stabilizedBuffTimer = 30;
+          state.stats.redGiantsStabilized++;
+          spawnFloatingText(clientX, clientY, `🔴 安定化成功! +${formatNumber(reward)}`, '#fda4af');
+          createBurstParticles(redGiantEvent.x, redGiantEvent.y, '#fbbf24', 30);
+          redGiantEvent = null;
+          document.getElementById('red-giant-hint').classList.add('hidden');
+          showToast('🔴 赤色巨星を安定化！30秒間 生産量3倍！', 'warn');
+          checkUnlocks();
+        } else {
+          spawnFloatingText(clientX, clientY, `あと ${redGiantEvent.clicksLeft}回!`, '#fda4af');
+        }
+        updateUI();
+        return;
+      }
+
+      // 2. 流れ星のクリック判定
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        if (Math.hypot(s.x - x, s.y - y) < 42) {
+          const art = getArtifactBonuses();
+          const bonus = Math.max(getClickPower() * 25, getTotalSPS() * 20, 250) * skillBonuses.eventRewardMult * art.eventMult;
+          addStardust(bonus);
+          state.stats.shootingStarsCaught++;
+          sound.playEventHit();
+          spawnFloatingText(clientX, clientY, `🌠 +${formatNumber(bonus)}!`, '#fbbf24');
+          createBurstParticles(s.x, s.y, '#fbbf24', 24);
+          shootingStars.splice(i, 1);
+          updateShootingStarHint();
+          checkUnlocks();
+          updateUI();
+          return;
+        }
+      }
+
+      // 3. 通常クリック（無重力空間チャレンジ中は禁止）
+      if (state.activeChallenge === 'no_click') {
+        spawnFloatingText(clientX, clientY, '🧊 クリック禁止中', '#f43f5e');
+        return;
+      }
+
+      const gain = getClickPower();
+      addStardust(gain);
+      state.totalClicks++;
+      sound.playTap();
+      clickRipples.push({ x, y, r: 8, alpha: 0.75 });
+      createBurstParticles(x, y, '#7dd3fc', 8);
+      spawnFloatingText(clientX, clientY, `+${formatNumber(gain)}`, '#7dd3fc');
+      checkUnlocks();
+      updateUI();
+    }
+
+    function buyFacility(facilityId) {
+      const amount = state.buyMultiplier === 'max' ? getMaxBuyable(facilityId) : state.buyMultiplier;
+      if (amount <= 0) return;
+      const cost = getFacilityCost(facilityId, amount);
+      if (state.stardust >= cost) {
+        state.stardust -= cost;
+        state.facilities[facilityId] = (state.facilities[facilityId] || 0) + amount;
+        sound.playBuy();
+        syncGalaxyVisualStars();
+        checkUnlocks();
+        updateFacilitiesDOM();
+        updateElementsDOM();
+        updateUI();
+      }
+    }
+
+    function refineHeavyElements(mode) {
+      const amount = mode === 'max' ? getMaxHeRefinable() : 1;
+      if (amount <= 0) return;
+      const cost = getHeBulkCost(amount);
+      if (state.stardust >= cost) {
+        state.stardust -= cost;
+        const heMult = state.completedChallenges.includes('high_density') ? 2 : 1;
+        const gained = amount * heMult;
+        state.heavyElements += gained;
+        state.totalHeRefined += amount;
+        sound.playBuy();
+        showToast(`⚛️ 重元素を +${formatNumber(gained)} 精製しました！`, 'info');
+        checkUnlocks();
+        updateElementsDOM();
+        updateUI();
+      }
+    }
+
+    function evolveFacilityTier(facilityId) {
+      const def = FACILITIES_DATA.find(f => f.id === facilityId);
+      const curTier = state.facilityTiers[facilityId] || 0;
+      if (!def || curTier >= def.tiers.length - 1) return;
+      const nextTier = def.tiers[curTier + 1];
+      if (state.heavyElements >= nextTier.heCost) {
+        state.heavyElements -= nextTier.heCost;
+        state.facilityTiers[facilityId] = curTier + 1;
+        sound.playUnlock();
+        showToast(`🧬 「${nextTier.name}」へティア進化！（生産×${nextTier.mult}）`, 'success');
+        checkUnlocks();
+        updateFacilitiesDOM();
+        updateElementsDOM();
+        updateUI();
+      }
+    }
+
+    function unlockSelectedSkill() {
+      const node = state.skillTree?.nodes[state.selectedSkillId];
+      if (!node || node.unlocked) return;
+      if (node.parentId && !state.skillTree.nodes[node.parentId]?.unlocked) return;
+      if (state.stardust < node.cost) return;
+
+      state.stardust -= node.cost;
+      node.unlocked = true;
+      spawnChildNodesFor(node);
+      recalculateSkillBonuses();
+      sound.playUnlock();
+      showToast(`✨ 星座スキル「${node.name}」を解放！新たな星が芽生えました`, 'success');
+      checkUnlocks();
+      renderConstellationTree();
+      updateFacilitiesDOM();
+      updateElementsDOM();
+      updateUI();
+    }
+
+    function bulkUnlockSkills() {
+      if (!state.skillTree) return;
+      let unlockedCount = 0;
+      for (let step = 0; step < 40; step++) {
+        const candidates = Object.values(state.skillTree.nodes)
+          .filter(n => !n.unlocked && state.stardust >= n.cost && (!n.parentId || state.skillTree.nodes[n.parentId]?.unlocked))
+          .sort((a, b) => a.cost - b.cost);
+        if (candidates.length === 0) break;
+        const target = candidates[0];
+        state.stardust -= target.cost;
+        target.unlocked = true;
+        spawnChildNodesFor(target);
+        unlockedCount++;
+      }
+
+      if (unlockedCount > 0) {
+        recalculateSkillBonuses();
+        sound.playUnlock();
+        showToast(`⚡ 星座スキルを ${unlockedCount}個 まとめて解放しました！`, 'success');
+        checkUnlocks();
+        renderConstellationTree();
+        updateFacilitiesDOM();
+        updateElementsDOM();
+        updateUI();
+      } else {
+        showToast('一括解放できる星がありません', 'info');
+      }
+    }
+
+    function triggerSupernova() {
+      if (!skillBonuses.supernovaUnlocked || supernovaCooldown > 0 || supernovaTimer > 0) return;
+      supernovaTimer = 15;
+      supernovaCooldown = 45;
+      document.getElementById('canvas-wrapper').classList.add('supernova-active');
+      sound.playBigBang();
+      showToast(`💥 超新星バースト発動！15秒間 生産×${getSupernovaMultiplier()}倍！`, 'warn');
+      updateUI();
+    }
+
+    function selectGalaxyForm(formId) {
+      if (!state.unlockedForms.includes(formId)) return;
+      state.activeForm = formId;
+      sound.playTap();
+      const def = GALAXY_FORMS.find(f => f.id === formId);
+      showToast(`${def.icon} 銀河形態を「${def.name}」へ切り替えました`, 'info');
+      updateGalaxyFormsDOM();
+      updateFacilitiesDOM();
+      updateUI();
+    }
+
+    function buyDmUpgrade(id) {
+      const def = DM_SHOP_DATA.find(u => u.id === id);
+      if (!def || hasDmUpgrade(id) || state.darkMatter < def.cost) return;
+      state.darkMatter -= def.cost;
+      state.totalDmSpent += def.cost;
+      state.dmUpgrades.push(id);
+      sound.playUnlock();
+      showToast(`⚙️ 「${def.name}」を解放しました！`, 'success');
+      renderDmShopDOM();
+      renderExpeditionsDOM();
+      updateUI();
+    }
+
+    function toggleAutomation(key) {
+      state.automation[key] = !state.automation[key];
+      renderDmShopDOM();
+    }
+
+    function resetUniverseForRun() {
+      state.stardust = hasDmUpgrade('memory_keep') ? 500 : 0;
+      state.runStardust = 0;
+      if (hasDmUpgrade('memory_keep')) {
+        state.heavyElements = Math.floor(state.heavyElements * 0.5);
+      }
+      state.skillTree = createInitialSkillTree();
+      state.selectedSkillId = 'node_0';
+      mapPanX = 0; mapPanY = 0; mapZoom = 0.95;
+      recalculateSkillBonuses();
+
+      supernovaTimer = 0;
+      supernovaCooldown = 0;
+      stabilizedBuffTimer = 0;
+      lensBuffTimer = 0;
+      redGiantEvent = null;
+      shootingStars = [];
+      updateShootingStarHint();
+      document.getElementById('canvas-wrapper').classList.remove('supernova-active', 'lens-active');
+      document.getElementById('red-giant-hint').classList.add('hidden');
+
+      for (const key of Object.keys(state.facilities)) {
+        state.facilities[key] = 0;
+      }
+      if (state.activeChallenge === 'no_click') {
+        state.facilities.dust_cloud = 1;
+      }
+      syncGalaxyVisualStars(true);
+    }
+
+    function performBigBang() {
+      const gainDM = getPendingDarkMatter();
+      if (gainDM <= 0) return;
+
+      const inputEl = document.getElementById('galaxy-name-input');
+      const customName = inputEl.value.trim();
+      const galaxyName = customName || AUTO_GALAXY_NAMES[state.completedGalaxies.length % AUTO_GALAXY_NAMES.length];
+
+      openConfirmModal(
+        '💥 ビッグバンを実行しますか？',
+        `現在の銀河を「${galaxyName}」として銀河団に保存し、ダークマター +${formatNumber(gainDM)} DM を獲得します。\n（星屑・天体施設・星座スキルはリセットされます）`,
+        () => {
+          sound.playBigBang();
+          const now = new Date();
+          state.completedGalaxies.unshift({
+            name: galaxyName,
+            form: state.activeForm,
+            peakStardust: state.runStardust,
+            date: `${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`
+          });
+          state.darkMatter += gainDM;
+          state.rebirths += 1;
+          state.activeChallenge = null;
+          inputEl.value = '';
+          resetUniverseForRun();
+
+          checkUnlocks();
+          updateFacilitiesDOM();
+          updateElementsDOM();
+          renderConstellationTree();
+          renderDmShopDOM();
+          renderChallengesDOM();
+          renderMultiverseDOM();
+          updateUI();
+          saveGame(false);
+          showToast(`🌌 「${galaxyName}」を保存！新たな宇宙が誕生しました！`, 'success');
+        }
+      );
+    }
+
+    function startChallenge(challengeId) {
+      const def = CHALLENGES_DATA.find(c => c.id === challengeId);
+      if (!def) return;
+      openConfirmModal(
+        `⚔️ チャレンジ「${def.name}」に挑戦`,
+        `制約：${def.constraint}\n目標：累計 ${formatNumber(def.goal)} 星屑\n報酬：${def.rewardText}\n\n現在の進行をリセットしてチャレンジ宇宙を開始しますか？（DMや銀河団は保持されます）`,
+        () => {
+          sound.playBigBang();
+          state.activeChallenge = challengeId;
+          resetUniverseForRun();
+          renderChallengesDOM();
+          updateFacilitiesDOM();
+          updateElementsDOM();
+          renderConstellationTree();
+          updateUI();
+          showToast(`⚔️ チャレンジ宇宙「${def.name}」を開始しました！`, 'warn');
+        }
+      );
+    }
+
+    function completeChallenge() {
+      if (!state.activeChallenge) return;
+      const def = CHALLENGES_DATA.find(c => c.id === state.activeChallenge);
+      if (!def || state.runStardust < def.goal) return;
+
+      if (!state.completedChallenges.includes(def.id)) {
+        state.completedChallenges.push(def.id);
+      }
+      state.activeChallenge = null;
+      sound.playAchievement();
+      showToast(`🏆 チャレンジ「${def.name}」制覇！報酬：${def.rewardText}`, 'achievement');
+      renderChallengesDOM();
+      updateFacilitiesDOM();
+      updateElementsDOM();
+      updateUI();
+      saveGame(false);
+    }
+
+    function abandonChallenge() {
+      if (!state.activeChallenge) return;
+      openConfirmModal(
+        'チャレンジを中断しますか？',
+        '通常宇宙へ戻ります（現在の星屑と施設はそのまま維持されます）。',
+        () => {
+          state.activeChallenge = null;
+          renderChallengesDOM();
+          updateUI();
+          showToast('チャレンジを中断し、通常宇宙へ帰還しました', 'info');
+        }
+      );
+    }
+
+    function getExpeditionDuration(def) {
+      return Math.max(5, Math.floor(def.duration * (hasDmUpgrade('fast_expedition') ? 0.5 : 1)));
+    }
+
+    function startExpedition(expId) {
+      if (state.expedition) return;
+      const def = EXPEDITIONS_DATA.find(e => e.id === expId);
+      if (!def || state.stardust < def.cost) return;
+
+      state.stardust -= def.cost;
+      state.expedition = {
+        id: expId,
+        startTime: Date.now(),
+        duration: getExpeditionDuration(def)
+      };
+      sound.playBuy();
+      showToast(`🚀 「${def.name}」へ探査船を発進しました！`, 'info');
+      renderExpeditionsDOM();
+      updateUI();
+    }
+
+    function claimExpedition() {
+      if (!state.expedition) return;
+      const elapsed = (Date.now() - state.expedition.startTime) / 1000;
+      if (elapsed < state.expedition.duration) return;
+
+      const def = EXPEDITIONS_DATA.find(e => e.id === state.expedition.id);
+      state.expedition = null;
+
+      const w = def.weights;
+      const roll = Math.random() * 100;
+      let rarity = 'common';
+      if (roll < w.legend) rarity = 'legend';
+      else if (roll < w.legend + w.epic) rarity = 'epic';
+      else if (roll < w.legend + w.epic + w.rare) rarity = 'rare';
+
+      const pool = ARTIFACTS_DATA.filter(a => a.rarity === rarity);
+      const picked = pool[Math.floor(Math.random() * pool.length)] || ARTIFACTS_DATA[0];
+      state.artifacts[picked.id] = (state.artifacts[picked.id] || 0) + 1;
+      const newLv = state.artifacts[picked.id];
+
+      let extraMsg = '';
+      if (def.id === 'near_nebula') {
+        const bonus = Math.max(def.cost * 3, getTotalSPS() * 30);
+        addStardust(bonus);
+        extraMsg = `＋ ✨${formatNumber(bonus)}`;
+      } else if (def.id === 'deep_void') {
+        const heGain = 2 + Math.floor(Math.random() * 3);
+        state.heavyElements += heGain;
+        extraMsg = `＋ ⚛️${heGain} 重元素`;
+      } else {
+        const dmGain = 1 + Math.floor(Math.random() * 2);
+        state.darkMatter += dmGain;
+        extraMsg = `＋ 🕳️${dmGain} DM`;
+      }
+
+      sound.playAchievement();
+      showToast(`🏺 遺物「${picked.name} Lv.${newLv}」を発見！ ${extraMsg}`, 'achievement');
+      renderExpeditionsDOM();
+      renderArtifactsDOM();
+      renderDmShopDOM();
+      updateUI();
+    }
+
+    function toggleEquipArtifact(artifactId) {
+      if (!state.artifacts[artifactId]) return;
+      const idx = state.equippedArtifacts.indexOf(artifactId);
+      if (idx >= 0) {
+        state.equippedArtifacts.splice(idx, 1);
+      } else {
+        if (state.equippedArtifacts.length >= 3) {
+          showToast('装備スロットは最大3つまでです。先に別の遺物を外してください。', 'warn');
+          return;
+        }
+        state.equippedArtifacts.push(artifactId);
+      }
+      sound.playTap();
+      renderArtifactsDOM();
+      updateFacilitiesDOM();
+      updateElementsDOM();
+      updateUI();
+    }
+
+    function checkUnlocks() {
+      let changed = false;
+      GALAXY_FORMS.forEach(f => {
+        if (!state.unlockedForms.includes(f.id) && f.req()) {
+          state.unlockedForms.push(f.id);
+          showToast(`🌀 新たな銀河形態「${f.name}」が解放されました！`, 'achievement');
+          changed = true;
+        }
+      });
+      CODEX_DATA.forEach(c => {
+        if (!state.unlockedCodex.includes(c.id) && c.check()) {
+          state.unlockedCodex.push(c.id);
+          sound.playAchievement();
+          showToast(`🔭 天体図鑑に登録：「${c.name}」`, 'achievement');
+          changed = true;
+        }
+      });
+      ACHIEVEMENTS_DATA.forEach(a => {
+        if (!state.unlockedAchievements.includes(a.id) && a.check()) {
+          state.unlockedAchievements.push(a.id);
+          sound.playAchievement();
+          showToast(`🏆 実績解除：「${a.name}」 (+5% 生産倍率)`, 'achievement');
+          changed = true;
+        }
+      });
+      if (changed) {
+        updateGalaxyFormsDOM();
+        updateCodexDOM();
+        updateAchievementsDOM();
+      }
+    }
+
+    // ============================================================================
+    // 9. DOM初期化（初回生成）＆差分更新（フリッカー防止）
+    // ============================================================================
+    function initFacilitiesDOM() {
+      const container = document.getElementById('facilities-list');
+      container.innerHTML = '';
+      FACILITIES_DATA.forEach(f => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.id = `fac-card-${f.id}`;
+        card.className = 'facility-card w-full text-left rounded-2xl p-3 border border-slate-800 bg-slate-900/75 flex items-center justify-between gap-2.5';
+        card.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="w-10 h-10 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-center text-xl shrink-0">${f.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span id="fac-name-${f.id}" class="text-xs sm:text-sm font-extrabold text-white truncate">${f.name}</span>
+                <span id="fac-tier-${f.id}" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">T1</span>
+              </div>
+              <div class="text-[10px] text-slate-400 truncate mt-0.5">${f.desc}</div>
+              <div id="fac-prod-${f.id}" class="text-[10px] font-bold text-emerald-300 mt-0.5 tabular-nums">+0/秒</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] text-slate-400">所持: <strong id="fac-owned-${f.id}" class="text-white text-xs tabular-nums">0</strong></div>
+            <div id="fac-cost-${f.id}" class="mt-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-400 tabular-nums">✨ 0</div>
+          </div>
+        `;
+        card.addEventListener('click', () => buyFacility(f.id));
+        container.appendChild(card);
+      });
+    }
+
+    function updateFacilitiesDOM() {
+      FACILITIES_DATA.forEach((f, idx) => {
+        const card = document.getElementById(`fac-card-${f.id}`);
+        if (!card) return;
+        const owned = state.facilities[f.id] || 0;
+        const prevOwned = idx === 0 ? 1 : (state.facilities[FACILITIES_DATA[idx - 1].id] || 0);
+        const visible = idx === 0 || owned > 0 || prevOwned > 0;
+        card.classList.toggle('hidden', !visible);
+        if (!visible) return;
+
+        const tierIdx = state.facilityTiers[f.id] || 0;
+        const tierDef = f.tiers[tierIdx];
+        document.getElementById(`fac-name-${f.id}`).textContent = tierDef.name;
+        const tierBadge = document.getElementById(`fac-tier-${f.id}`);
+        tierBadge.classList.toggle('hidden', tierIdx === 0);
+        tierBadge.textContent = `Tier ${tierIdx + 1}`;
+
+        const prod = getFacilityProduction(f.id);
+        const perUnit = owned > 0 ? prod / owned : f.baseProd * tierDef.mult * getGlobalMultiplier();
+        document.getElementById(`fac-prod-${f.id}`).textContent = `合計 +${formatNumber(prod)}/秒 (1体 +${formatNumber(perUnit)})`;
+        document.getElementById(`fac-owned-${f.id}`).textContent = owned.toLocaleString();
+
+        const buyAmt = state.buyMultiplier === 'max' ? Math.max(1, getMaxBuyable(f.id)) : state.buyMultiplier;
+        const cost = getFacilityCost(f.id, buyAmt);
+        const canAfford = state.stardust >= cost;
+
+        const costEl = document.getElementById(`fac-cost-${f.id}`);
+        costEl.textContent = state.buyMultiplier === 'max' && getMaxBuyable(f.id) > 1
+          ? `✨ ${formatNumber(cost)} (+${getMaxBuyable(f.id)})`
+          : `✨ ${formatNumber(cost)}`;
+
+        costEl.className = canAfford
+          ? 'mt-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sky-500 text-slate-950 tabular-nums shadow-sm'
+          : 'mt-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800/90 text-slate-500 tabular-nums';
+
+        card.classList.toggle('can-buy', canAfford);
+        card.classList.toggle('opacity-65', !canAfford);
+        card.style.cursor = canAfford ? 'pointer' : 'not-allowed';
+      });
+    }
+
+    function initElementsDOM() {
+      const container = document.getElementById('evolutions-list');
+      container.innerHTML = '';
+      FACILITIES_DATA.forEach(f => {
+        const row = document.createElement('div');
+        row.id = `evo-row-${f.id}`;
+        row.className = 'rounded-xl p-2.5 bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-lg bg-slate-950 flex items-center justify-center text-base shrink-0">${f.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div id="evo-title-${f.id}" class="text-xs font-bold text-white truncate">${f.name}</div>
+              <div id="evo-desc-${f.id}" class="text-[10px] text-amber-300/90 truncate">次の進化...</div>
+            </div>
+          </div>
+          <button id="evo-btn-${f.id}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition">進化</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => evolveFacilityTier(f.id));
+        container.appendChild(row);
+      });
+    }
+
+    function updateElementsDOM() {
+      document.getElementById('he-panel-count').textContent = formatNumber(state.heavyElements);
+      const cost1 = getHeRefineCost();
+      const maxHe = getMaxHeRefinable();
+      document.getElementById('he-refine-cost').textContent = formatNumber(cost1);
+      document.getElementById('btn-refine-1').disabled = state.stardust < cost1;
+      const btnMax = document.getElementById('btn-refine-max');
+      btnMax.disabled = maxHe <= 0;
+      btnMax.textContent = maxHe > 0 ? `MAX (+${maxHe})` : 'MAX';
+
+      let canAnyEvolve = false;
+      FACILITIES_DATA.forEach(f => {
+        const curTier = state.facilityTiers[f.id] || 0;
+        const curDef = f.tiers[curTier];
+        const nextDef = f.tiers[curTier + 1];
+        const titleEl = document.getElementById(`evo-title-${f.id}`);
+        const descEl = document.getElementById(`evo-desc-${f.id}`);
+        const btnEl = document.getElementById(`evo-btn-${f.id}`);
+        if (!titleEl) return;
+
+        titleEl.textContent = `${curDef.name} (Tier ${curTier + 1}/${f.tiers.length})`;
+        if (!nextDef) {
+          descEl.textContent = `最終進化完了（生産 ×${curDef.mult}倍）`;
+          btnEl.disabled = true;
+          btnEl.textContent = 'MAX ✓';
+          btnEl.className = 'px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-emerald-950/60 text-emerald-400 border border-emerald-500/30';
+        } else {
+          const affordable = state.heavyElements >= nextDef.heCost;
+          if (affordable) canAnyEvolve = true;
+          descEl.textContent = `→ ${nextDef.name} (生産 ×${nextDef.mult}倍)`;
+          btnEl.disabled = !affordable;
+          btnEl.textContent = `⚛️ ${nextDef.heCost}`;
+          btnEl.className = affordable
+            ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer shadow-md'
+            : 'px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-slate-800 text-slate-500 cursor-not-allowed';
+        }
+      });
+
+      document.getElementById('elements-badge').classList.toggle('hidden', !(canAnyEvolve || state.stardust >= cost1));
+    }
+
+    function initGalaxyFormsDOM() {
+      const container = document.getElementById('galaxy-forms-list');
+      container.innerHTML = '';
+      GALAXY_FORMS.forEach(f => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.id = `form-card-${f.id}`;
+        card.className = 'rounded-xl p-2.5 text-left border transition flex flex-col gap-1';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-white">${f.icon} ${f.name}</span>
+            <span id="form-state-${f.id}" class="text-[9px] font-bold px-1.5 py-0.5 rounded"></span>
+          </div>
+          <div id="form-desc-${f.id}" class="text-[10px] leading-snug"></div>
+        `;
+        card.addEventListener('click', () => selectGalaxyForm(f.id));
+        container.appendChild(card);
+      });
+    }
+
+    function updateGalaxyFormsDOM() {
+      GALAXY_FORMS.forEach(f => {
+        const card = document.getElementById(`form-card-${f.id}`);
+        if (!card) return;
+        const unlocked = state.unlockedForms.includes(f.id);
+        const active = state.activeForm === f.id;
+        const badge = document.getElementById(`form-state-${f.id}`);
+        const desc = document.getElementById(`form-desc-${f.id}`);
+
+        if (active) {
+          card.className = 'rounded-xl p-2.5 text-left border border-sky-400 bg-sky-950/50 transition flex flex-col gap-1 shadow-md';
+          badge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-500 text-slate-950';
+          badge.textContent = '適用中';
+          desc.className = 'text-[10px] text-sky-200 leading-snug';
+          desc.textContent = f.bonus;
+        } else if (unlocked) {
+          card.className = 'rounded-xl p-2.5 text-left border border-slate-700 bg-slate-950/75 hover:border-sky-400/60 transition flex flex-col gap-1 cursor-pointer';
+          badge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300';
+          badge.textContent = '切替可';
+          desc.className = 'text-[10px] text-slate-300 leading-snug';
+          desc.textContent = f.bonus;
+        } else {
+          card.className = 'rounded-xl p-2.5 text-left border border-slate-800/70 bg-slate-950/40 opacity-60 transition flex flex-col gap-1 cursor-not-allowed';
+          badge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-slate-500';
+          badge.textContent = '未解放';
+          desc.className = 'text-[10px] text-slate-500 leading-snug';
+          desc.textContent = `条件: ${f.unlockText}`;
+        }
+      });
+    }
+
+    function initCodexAndAchDOM() {
+      const codexList = document.getElementById('codex-list');
+      codexList.innerHTML = '';
+      CODEX_DATA.forEach(c => {
+        const card = document.createElement('div');
+        card.id = `codex-${c.id}`;
+        card.className = 'rounded-xl p-2.5 border bg-slate-950/60 border-slate-800 flex items-center gap-2.5';
+        card.innerHTML = `
+          <div id="codex-icon-${c.id}" class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-base shrink-0">❓</div>
+          <div class="min-w-0 flex-1">
+            <div id="codex-name-${c.id}" class="text-xs font-bold text-slate-500 truncate">？？？</div>
+            <div class="text-[10px] text-slate-400 truncate">${c.condText}</div>
+          </div>
+        `;
+        codexList.appendChild(card);
+      });
+
+      const achList = document.getElementById('achievements-list');
+      achList.innerHTML = '';
+      ACHIEVEMENTS_DATA.forEach(a => {
+        const row = document.createElement('div');
+        row.id = `ach-${a.id}`;
+        row.className = 'rounded-xl px-3 py-2 border bg-slate-950/50 border-slate-800 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div id="ach-name-${a.id}" class="text-xs font-bold text-slate-400 truncate">${a.name}</div>
+            <div class="text-[10px] text-slate-500 truncate">${a.desc}</div>
+          </div>
+          <span id="ach-badge-${a.id}" class="text-[10px] font-bold text-slate-600 shrink-0">未達成</span>
+        `;
+        achList.appendChild(row);
+      });
+    }
+
+    function updateCodexDOM() {
+      document.getElementById('codex-count-display').textContent = `${state.unlockedCodex.length} / ${CODEX_DATA.length}`;
+      CODEX_DATA.forEach(c => {
+        const unlocked = state.unlockedCodex.includes(c.id);
+        const card = document.getElementById(`codex-${c.id}`);
+        if (!card) return;
+        card.className = unlocked
+          ? 'rounded-xl p-2.5 border bg-sky-950/35 border-sky-500/40 flex items-center gap-2.5'
+          : 'rounded-xl p-2.5 border bg-slate-950/60 border-slate-800 flex items-center gap-2.5 opacity-65';
+        document.getElementById(`codex-icon-${c.id}`).textContent = unlocked ? c.icon : '❓';
+        const nameEl = document.getElementById(`codex-name-${c.id}`);
+        nameEl.textContent = unlocked ? c.name : '？？？';
+        nameEl.className = unlocked ? 'text-xs font-bold text-sky-100 truncate' : 'text-xs font-bold text-slate-500 truncate';
+      });
+    }
+
+    function updateAchievementsDOM() {
+      document.getElementById('ach-count-display').textContent = `${state.unlockedAchievements.length} / ${ACHIEVEMENTS_DATA.length}`;
+      ACHIEVEMENTS_DATA.forEach(a => {
+        const unlocked = state.unlockedAchievements.includes(a.id);
+        const row = document.getElementById(`ach-${a.id}`);
+        if (!row) return;
+        row.className = unlocked
+          ? 'rounded-xl px-3 py-2 border bg-emerald-950/30 border-emerald-500/40 flex items-center justify-between gap-2'
+          : 'rounded-xl px-3 py-2 border bg-slate-950/50 border-slate-800 flex items-center justify-between gap-2 opacity-65';
+        document.getElementById(`ach-name-${a.id}`).className = unlocked ? 'text-xs font-bold text-emerald-200 truncate' : 'text-xs font-bold text-slate-400 truncate';
+        const badge = document.getElementById(`ach-badge-${a.id}`);
+        badge.textContent = unlocked ? '達成 ✓' : '未達成';
+        badge.className = unlocked ? 'text-[10px] font-bold text-emerald-400 shrink-0' : 'text-[10px] font-bold text-slate-600 shrink-0';
+      });
+    }
+
+    // --- 星座マップの描画＆パン／ズーム ---
+    function applyConstellationTransform() {
+      const world = document.getElementById('constellation-world');
+      if (world) {
+        world.style.transform = `translate(${mapPanX}px, ${mapPanY}px) scale(${mapZoom})`;
+      }
+    }
+
+    function focusAffordableNode() {
+      if (!state.skillTree) return;
+      const target = Object.values(state.skillTree.nodes)
+        .filter(n => !n.unlocked && state.stardust >= n.cost && (!n.parentId || state.skillTree.nodes[n.parentId]?.unlocked))
+        .sort((a, b) => a.cost - b.cost)[0];
+      if (!target) {
+        showToast('現在購入できる星がありません', 'info');
+        return;
+      }
+      state.selectedSkillId = target.id;
+      mapPanX = -target.x * mapZoom;
+      mapPanY = -target.y * mapZoom;
+      applyConstellationTransform();
+      renderConstellationTree();
+    }
+
+    function renderConstellationTree() {
+      if (!state.skillTree) return;
+      const nodesEl = document.getElementById('constellation-nodes');
+      const edgesEl = document.getElementById('constellation-edges');
+      nodesEl.innerHTML = '';
+      edgesEl.innerHTML = '';
+
+      const nodes = Object.values(state.skillTree.nodes);
+      const maxDepth = nodes.reduce((m, n) => Math.max(m, n.unlocked ? n.depth : 0), 0);
+      document.getElementById('skill-unlocked-count').textContent = getUnlockedSkillCount();
+      document.getElementById('skill-max-depth').textContent = maxDepth;
+
+      // 星座ライン描画
+      state.skillTree.edges.forEach(edge => {
+        const from = state.skillTree.nodes[edge.from];
+        const to = state.skillTree.nodes[edge.to];
+        if (!from || !to) return;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', from.x);
+        line.setAttribute('y1', from.y);
+        line.setAttribute('x2', to.x);
+        line.setAttribute('y2', to.y);
+        const bothUnlocked = from.unlocked && to.unlocked;
+        const color = to.branch && SKILL_BRANCH_META[to.branch] ? SKILL_BRANCH_META[to.branch].color : '#94a3b8';
+        line.setAttribute('stroke', bothUnlocked ? color : 'rgba(148, 163, 184, 0.35)');
+        line.setAttribute('stroke-width', bothUnlocked ? '3' : '1.5');
+        if (!bothUnlocked) line.setAttribute('stroke-dasharray', '4 4');
+        edgesEl.appendChild(line);
+      });
+
+      // ノード描画
+      nodes.forEach(n => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = state.selectedSkillId === n.id;
+        const canAfford = !n.unlocked && state.stardust >= n.cost && (!n.parentId || state.skillTree.nodes[n.parentId]?.unlocked);
+        const branchColor = n.branch === 'core' ? '#f8fafc' : (SKILL_BRANCH_META[n.branch]?.color || '#38bdf8');
+
+        btn.className = `skill-node rounded-full flex items-center justify-center border-2 ${isSelected ? 'selected' : ''} ${canAfford ? 'affordable' : ''}`;
+        const size = n.depth === 0 ? 48 : n.isRare ? 42 : 36;
+        btn.style.width = `${size}px`;
+        btn.style.height = `${size}px`;
+        btn.style.left = `${n.x}px`;
+        btn.style.top = `${n.y}px`;
+        btn.style.fontSize = n.depth === 0 ? '20px' : '15px';
+
+        if (n.unlocked) {
+          btn.style.background = n.isRare ? 'linear-gradient(135deg, #f59e0b, #fbbf24)' : 'rgba(15, 23, 42, 0.95)';
+          btn.style.borderColor = n.isRare ? '#fef08a' : branchColor;
+          btn.style.boxShadow = `0 0 14px ${n.isRare ? 'rgba(251,191,36,0.75)' : branchColor + '88'}`;
+        } else if (canAfford) {
+          btn.style.background = 'rgba(30, 41, 59, 0.95)';
+          btn.style.borderColor = n.isRare ? '#fbbf24' : branchColor;
+        } else {
+          btn.style.background = 'rgba(15, 23, 42, 0.8)';
+          btn.style.borderColor = 'rgba(100, 116, 139, 0.45)';
+          btn.style.opacity = '0.7';
+        }
+
+        btn.textContent = n.icon;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.selectedSkillId = n.id;
+          renderConstellationTree();
+        });
+        nodesEl.appendChild(btn);
+      });
+
+      applyConstellationTransform();
+      updateSelectedSkillDetail();
+    }
+
+    function updateSelectedSkillDetail() {
+      const node = state.skillTree?.nodes[state.selectedSkillId] || state.skillTree?.nodes['node_0'];
+      if (!node) return;
+      document.getElementById('skill-detail-icon').textContent = node.icon;
+      document.getElementById('skill-detail-name').textContent = node.name;
+      document.getElementById('skill-detail-tag').textContent = node.depth === 0 ? '起点' : `深度 ${node.depth}${node.isFork ? ' • 分岐星' : ''}`;
+      document.getElementById('skill-detail-desc').textContent = node.desc;
+
+      const costEl = document.getElementById('skill-detail-cost');
+      const btn = document.getElementById('btn-unlock-skill');
+      if (node.unlocked) {
+        costEl.textContent = '解放済み';
+        costEl.className = 'text-[11px] font-bold text-emerald-400 mt-1';
+        btn.disabled = true;
+        btn.textContent = '解放済み ✓';
+      } else {
+        const canBuy = state.stardust >= node.cost;
+        costEl.textContent = `コスト: ✨ ${formatNumber(node.cost)} 星屑`;
+        costEl.className = canBuy ? 'text-[11px] font-bold text-sky-300 mt-1' : 'text-[11px] font-bold text-rose-400 mt-1';
+        btn.disabled = !canBuy;
+        btn.textContent = '星を解放';
+      }
+    }
+
+    function renderMultiverseDOM() {
+      document.getElementById('multiverse-bonus-display').textContent = `x${getMultiverseMultiplier().toFixed(2)}`;
+      const container = document.getElementById('multiverse-list');
+      if (state.completedGalaxies.length === 0) {
+        container.innerHTML = `<div class="text-center py-4 text-xs text-slate-500 bg-slate-950/50 rounded-xl border border-slate-800/70">ビッグバンを達成すると、ここに完成した銀河が並びます。</div>`;
+        return;
+      }
+      container.innerHTML = '';
+      state.completedGalaxies.forEach(g => {
+        const formDef = GALAXY_FORMS.find(f => f.id === g.form) || GALAXY_FORMS[0];
+        const card = document.createElement('div');
+        card.className = 'rounded-xl p-2.5 bg-slate-950/75 border border-indigo-500/30 flex items-center gap-2.5';
+        card.innerHTML = `
+          <div class="w-9 h-9 rounded-lg bg-indigo-950/80 border border-indigo-500/30 flex items-center justify-center text-lg shrink-0">${formDef.icon}</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-white truncate">${g.name}</div>
+            <div class="text-[10px] text-slate-400">${formDef.name} • 最高 ${formatNumber(g.peakStardust)}</div>
+            <div class="text-[10px] text-indigo-300/80">${g.date || ''}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderDmShopDOM() {
+      const balanceEl = document.getElementById('dm-shop-balance');
+      if (balanceEl) balanceEl.textContent = `所持: ${formatNumber(state.darkMatter)} DM`;
+
+      const togglesBox = document.getElementById('automation-toggles');
+      const hasAnyAuto = hasDmUpgrade('auto_buyer') || hasDmUpgrade('auto_star');
+      togglesBox.classList.toggle('hidden', !hasAnyAuto);
+      if (hasAnyAuto) {
+        togglesBox.innerHTML = '';
+        if (hasDmUpgrade('auto_buyer')) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${state.automation.autoBuyer ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-400'}`;
+          btn.textContent = `🤖 オートバイヤー: ${state.automation.autoBuyer ? 'ON' : 'OFF'}`;
+          btn.onclick = () => toggleAutomation('autoBuyer');
+          togglesBox.appendChild(btn);
+        }
+        if (hasDmUpgrade('auto_star')) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${state.automation.autoStar ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-400'}`;
+          btn.textContent = `🧲 自動重力捕捉: ${state.automation.autoStar ? 'ON' : 'OFF'}`;
+          btn.onclick = () => toggleAutomation('autoStar');
+          togglesBox.appendChild(btn);
+        }
+      }
+
+      const list = document.getElementById('dm-shop-list');
+      list.innerHTML = '';
+      DM_SHOP_DATA.forEach(u => {
+        const bought = hasDmUpgrade(u.id);
+        const canAfford = !bought && state.darkMatter >= u.cost;
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-2.5 border flex items-center justify-between gap-2.5 ${bought ? 'bg-purple-950/30 border-purple-500/40' : 'bg-slate-950/70 border-slate-800'}`;
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-base shrink-0">${u.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white truncate">${u.name}</div>
+              <div class="text-[10px] text-slate-400 leading-snug">${u.desc}</div>
+            </div>
+          </div>
+          <button type="button" ${bought || !canAfford ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-bold text-xs shrink-0 transition ${
+            bought ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-500/30' :
+            canAfford ? 'bg-purple-600 hover:bg-purple-500 text-white shadow-md cursor-pointer' :
+            'bg-slate-800 text-slate-500 cursor-not-allowed'
+          }">
+            ${bought ? '解放済み ✓' : `${u.cost} DM`}
+          </button>
+        `;
+        if (!bought) card.querySelector('button').addEventListener('click', () => buyDmUpgrade(u.id));
+        list.appendChild(card);
+      });
+    }
+
+    function renderChallengesDOM() {
+      const clearEl = document.getElementById('challenge-clear-count');
+      if (clearEl) clearEl.textContent = `${state.completedChallenges.length} / ${CHALLENGES_DATA.length} 達成`;
+
+      const list = document.getElementById('challenges-list');
+      list.innerHTML = '';
+      CHALLENGES_DATA.forEach(c => {
+        const cleared = state.completedChallenges.includes(c.id);
+        const active = state.activeChallenge === c.id;
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-2.5 border ${active ? 'bg-rose-950/50 border-rose-400' : cleared ? 'bg-emerald-950/20 border-emerald-500/35' : 'bg-slate-950/70 border-slate-800'}`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm">${c.icon}</span>
+                <span class="text-xs font-bold text-white">${c.name}</span>
+                ${cleared ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">達成済 ✓</span>' : ''}
+              </div>
+              <div class="text-[10px] text-rose-300 mt-0.5">制約: ${c.constraint}</div>
+              <div class="text-[10px] text-amber-300 mt-0.5">目標: ✨${formatNumber(c.goal)} → 報酬: ${c.rewardText}</div>
+            </div>
+            <button type="button" ${active ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-bold text-xs shrink-0 transition ${
+              active ? 'bg-rose-600/40 text-rose-200 border border-rose-400/50' :
+              'bg-rose-600 hover:bg-rose-500 text-white cursor-pointer'
+            }">
+              ${active ? '挑戦中' : cleared ? '再挑戦' : '挑戦'}
+            </button>
+          </div>
+        `;
+        if (!active) card.querySelector('button').addEventListener('click', () => startChallenge(c.id));
+        list.appendChild(card);
+      });
+    }
+
+    function renderExpeditionsDOM() {
+      const activeBox = document.getElementById('expedition-active-box');
+      const list = document.getElementById('expeditions-list');
+      list.innerHTML = '';
+
+      if (state.expedition) {
+        activeBox.classList.remove('hidden');
+        const def = EXPEDITIONS_DATA.find(e => e.id === state.expedition.id);
+        document.getElementById('exp-active-name').textContent = `${def.icon} ${def.name}`;
+      } else {
+        activeBox.classList.add('hidden');
+      }
+
+      EXPEDITIONS_DATA.forEach(e => {
+        const dur = getExpeditionDuration(e);
+        const canStart = !state.expedition && state.stardust >= e.cost;
+        const card = document.createElement('div');
+        card.className = 'rounded-xl p-2.5 bg-slate-950/75 border border-slate-800 flex items-center justify-between gap-2.5';
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="w-9 h-9 rounded-lg bg-slate-900 flex items-center justify-center text-lg shrink-0">${e.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-white truncate">${e.name}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">${dur}秒</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${e.desc}</div>
+            </div>
+          </div>
+          <button type="button" ${!canStart ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-bold text-xs shrink-0 transition ${
+            canStart ? 'bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-md cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+          }">
+            ✨ ${formatNumber(e.cost)}
+          </button>
+        `;
+        card.querySelector('button').addEventListener('click', () => startExpedition(e.id));
+        list.appendChild(card);
+      });
+    }
+
+    function renderArtifactsDOM() {
+      document.getElementById('artifact-slot-count').textContent = `${state.equippedArtifacts.length} / 3`;
+      const slotsEl = document.getElementById('equipped-artifacts-slots');
+      slotsEl.innerHTML = '';
+
+      for (let i = 0; i < 3; i++) {
+        const id = state.equippedArtifacts[i];
+        const slot = document.createElement('div');
+        if (id) {
+          const def = ARTIFACTS_DATA.find(a => a.id === id);
+          const lv = state.artifacts[id] || 1;
+          const rStyle = RARITY_STYLES[def.rarity];
+          slot.className = `rounded-xl p-2 bg-slate-950/90 border ${rStyle.border} text-center cursor-pointer hover:brightness-110 transition`;
+          slot.innerHTML = `
+            <div class="text-xl">${def.icon}</div>
+            <div class="text-[10px] font-bold text-white truncate mt-0.5">${def.name}</div>
+            <div class="text-[9px] text-amber-300 font-bold">Lv.${lv} (外す)</div>
+          `;
+          slot.addEventListener('click', () => toggleEquipArtifact(id));
+        } else {
+          slot.className = 'rounded-xl p-2 bg-slate-950/40 border border-dashed border-slate-700 text-center flex flex-col items-center justify-center min-h-[72px]';
+          slot.innerHTML = `<span class="text-slate-600 text-xs font-bold">空きスロット</span>`;
+        }
+        slotsEl.appendChild(slot);
+      }
+
+      const invEl = document.getElementById('artifacts-inventory');
+      const ownedIds = Object.keys(state.artifacts).filter(id => state.artifacts[id] > 0);
+      if (ownedIds.length === 0) {
+        invEl.innerHTML = `<div class="text-center py-4 text-xs text-slate-500 bg-slate-950/50 rounded-xl border border-slate-800/70">まだ宇宙遺物を発見していません。探査船を出撃させましょう！</div>`;
+        return;
+      }
+
+      invEl.innerHTML = '';
+      ownedIds.forEach(id => {
+        const def = ARTIFACTS_DATA.find(a => a.id === id);
+        if (!def) return;
+        const lv = state.artifacts[id];
+        const val = getArtifactValue(def, lv);
+        const equipped = state.equippedArtifacts.includes(id);
+        const rStyle = RARITY_STYLES[def.rarity];
+
+        const row = document.createElement('div');
+        row.className = `rounded-xl p-2.5 border flex items-center justify-between gap-2 ${equipped ? 'bg-amber-950/30 border-amber-400/60' : `bg-slate-950/75 ${rStyle.border}`}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-lg shrink-0">${def.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-white truncate">${def.name}</span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${rStyle.badge}">${rStyle.label} Lv.${lv}</span>
+              </div>
+              <div class="text-[10px] text-emerald-300 mt-0.5">${def.desc(val)}</div>
+            </div>
+          </div>
+          <button type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition ${
+            equipped ? 'bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+          }">
+            ${equipped ? '外す' : '装備'}
+          </button>
+        `;
+        row.querySelector('button').addEventListener('click', () => toggleEquipArtifact(id));
+        invEl.appendChild(row);
+      });
+    }
+
+    // --- 全体UI更新（高頻度・軽量） ---
+    function updateUI() {
+      document.getElementById('stardust-display').textContent = formatNumber(state.stardust);
+      document.getElementById('sps-display').textContent = `+${formatNumber(getTotalSPS())}/秒`;
+      document.getElementById('he-display').textContent = formatNumber(state.heavyElements);
+      document.getElementById('dm-display').textContent = formatNumber(state.darkMatter);
+      document.getElementById('total-bodies-display').textContent = getTotalBodies().toLocaleString();
+      document.getElementById('global-mult-display').textContent = `x${formatNumber(getGlobalMultiplier())}`;
+      document.getElementById('click-power-display').textContent = `+${formatNumber(getClickPower())}`;
+
+      const formDef = GALAXY_FORMS.find(f => f.id === state.activeForm) || GALAXY_FORMS[0];
+      document.getElementById('active-form-icon').textContent = formDef.icon;
+      document.getElementById('active-form-name').textContent = formDef.name;
+
+      // 転生パネル数値
+      const pendingDM = getPendingDarkMatter();
+      document.getElementById('rebirth-count-display').textContent = state.rebirths;
+      document.getElementById('run-stardust-display').textContent = formatNumber(state.runStardust);
+      document.getElementById('pending-dm-display').textContent = `+${formatNumber(pendingDM)} DM`;
+      document.getElementById('btn-big-bang').disabled = pendingDM <= 0;
+      document.getElementById('prestige-badge').classList.toggle('hidden', pendingDM <= 0);
+
+      // スキル解放可能バッジ＆選択中詳細の同期
+      const hasUnlockableSkill = state.skillTree
+        ? Object.values(state.skillTree.nodes).some(n => !n.unlocked && state.stardust >= n.cost && (!n.parentId || state.skillTree.nodes[n.parentId]?.unlocked))
+        : false;
+      document.getElementById('skill-badge').classList.toggle('hidden', !hasUnlockableSkill);
+      if (!document.getElementById('tab-skills').classList.contains('hidden')) {
+        updateSelectedSkillDetail();
+      }
+
+      // 探査タイマー＆完了バッジ
+      let expReady = false;
+      if (state.expedition) {
+        const elapsed = (Date.now() - state.expedition.startTime) / 1000;
+        const rem = Math.max(0, state.expedition.duration - elapsed);
+        const pct = Math.min(100, (elapsed / state.expedition.duration) * 100);
+        const bar = document.getElementById('exp-active-bar');
+        const timerEl = document.getElementById('exp-active-timer');
+        const claimBtn = document.getElementById('btn-claim-expedition');
+        if (bar) bar.style.width = `${pct}%`;
+        if (rem <= 0) {
+          expReady = true;
+          if (timerEl) timerEl.textContent = '帰還完了！';
+          if (claimBtn) claimBtn.classList.remove('hidden');
+        } else {
+          if (timerEl) timerEl.textContent = `残り ${Math.ceil(rem)}秒`;
+          if (claimBtn) claimBtn.classList.add('hidden');
+        }
+      }
+      document.getElementById('expedition-badge').classList.toggle('hidden', !expReady);
+
+      // チャレンジ進行バナー
+      const chBanner = document.getElementById('challenge-active-banner');
+      if (state.activeChallenge) {
+        const def = CHALLENGES_DATA.find(c => c.id === state.activeChallenge);
+        if (def) {
+          chBanner.classList.remove('hidden');
+          const pct = Math.min(100, (state.runStardust / def.goal) * 100);
+          document.getElementById('challenge-banner-name').textContent = `${def.icon} ${def.name}`;
+          document.getElementById('challenge-banner-bar').style.width = `${pct}%`;
+          document.getElementById('challenge-banner-progress').textContent = `${formatNumber(state.runStardust)} / ${formatNumber(def.goal)}`;
+          document.getElementById('btn-challenge-complete').classList.toggle('hidden', state.runStardust < def.goal);
+        }
+      } else {
+        chBanner.classList.add('hidden');
+      }
+
+      // 発動中バフバッジ
+      const buffsEl = document.getElementById('active-buffs-bar');
+      buffsEl.innerHTML = '';
+      if (supernovaTimer > 0) {
+        buffsEl.innerHTML += `<span class="px-2 py-0.5 rounded-lg bg-orange-500/25 border border-orange-400/60 text-orange-200 text-[10px] font-bold">💥 超新星 ×${getSupernovaMultiplier()} (${Math.ceil(supernovaTimer)}s)</span>`;
+      }
+      if (stabilizedBuffTimer > 0) {
+        buffsEl.innerHTML += `<span class="px-2 py-0.5 rounded-lg bg-rose-500/25 border border-rose-400/60 text-rose-200 text-[10px] font-bold">🔴 巨星安定 ×3 (${Math.ceil(stabilizedBuffTimer)}s)</span>`;
+      }
+      if (lensBuffTimer > 0) {
+        buffsEl.innerHTML += `<span class="px-2 py-0.5 rounded-lg bg-purple-500/25 border border-purple-400/60 text-purple-200 text-[10px] font-bold">🔮 重力レンズ クリック×10 (${Math.ceil(lensBuffTimer)}s)</span>`;
+      }
+
+      // 超新星バーストボタン
+      const snBtn = document.getElementById('btn-supernova');
+      const snText = document.getElementById('supernova-btn-text');
+      if (skillBonuses.supernovaUnlocked) {
+        snBtn.classList.remove('hidden');
+        if (supernovaTimer > 0) {
+          snBtn.disabled = true;
+          snText.textContent = `超新星バースト発動中 (${Math.ceil(supernovaTimer)}秒)`;
+        } else if (supernovaCooldown > 0) {
+          snBtn.disabled = true;
+          snText.textContent = `クールダウン (${Math.ceil(supernovaCooldown)}秒)`;
+        } else {
+          snBtn.disabled = false;
+          snText.textContent = `超新星バースト発動！(×${5 + skillBonuses.supernovaMultBonus})`;
+        }
+      } else {
+        snBtn.classList.add('hidden');
+      }
+    }
+
+    // ============================================================================
+    // 10. セーブ・ロード・書き出し／読み込み
+    // ============================================================================
+    function saveGame(notify = true) {
+      try {
+        state.lastSaveTime = Date.now();
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        if (notify) showToast('💾 宇宙の記録を保存しました', 'success');
+      } catch (e) {
+        if (notify) showToast('⚠️ セーブに失敗しました', 'warn');
+      }
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            ...parsed,
+            facilities: { ...DEFAULT_STATE.facilities, ...(parsed.facilities || {}) },
+            facilityTiers: { ...DEFAULT_STATE.facilityTiers, ...(parsed.facilityTiers || {}) },
+            automation: { ...DEFAULT_STATE.automation, ...(parsed.automation || {}) },
+            stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
+          };
+        }
+      } catch (e) {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      if (!state.skillTree || !state.skillTree.nodes || !state.skillTree.nodes['node_0']) {
+        state.skillTree = createInitialSkillTree();
+        state.selectedSkillId = 'node_0';
+      }
+      recalculateSkillBonuses();
+      sound.enabled = state.soundEnabled !== false;
+      sound.bgmEnabled = !!state.bgmEnabled;
+
+      // オフライン放置報酬（最大8時間、効率50%）
+      const elapsedSec = Math.min(8 * 3600, Math.max(0, (Date.now() - (state.lastSaveTime || Date.now())) / 1000));
+      const sps = getTotalSPS();
+      if (elapsedSec >= 30 && sps > 0) {
+        const offlineGain = sps * elapsedSec * 0.5;
+        addStardust(offlineGain);
+        setTimeout(() => {
+          showToast(`🌙 オフライン報酬：✨ +${formatNumber(offlineGain)} を獲得！`, 'info');
+        }, 500);
+      }
+    }
+
+    function openSaveIOModal() {
+      const modal = document.getElementById('save-io-modal');
+      const textarea = document.getElementById('save-io-textarea');
+      try {
+        state.lastSaveTime = Date.now();
+        textarea.value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      } catch (e) {
+        textarea.value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function copyExportCode() {
+      const textarea = document.getElementById('save-io-textarea');
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 セーブコードをクリップボードにコピーしました！', 'success');
+      } catch (e) {
+        showToast('コピーに失敗しました。手動で選択してコピーしてください。', 'warn');
+      }
+    }
+
+    function importSaveCode() {
+      const textarea = document.getElementById('save-io-textarea');
+      const raw = textarea.value.trim();
+      if (!raw) return;
+      try {
+        const json = decodeURIComponent(escape(atob(raw)));
+        const parsed = JSON.parse(json);
+        if (typeof parsed !== 'object' || parsed === null || typeof parsed.stardust !== 'number') {
+          throw new Error('Invalid');
+        }
+        localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+        loadGame();
+        syncGalaxyVisualStars(true);
+        initCodexAndAchDOM();
+        updateFacilitiesDOM();
+        updateElementsDOM();
+        updateGalaxyFormsDOM();
+        updateCodexDOM();
+        updateAchievementsDOM();
+        renderConstellationTree();
+        renderExpeditionsDOM();
+        renderArtifactsDOM();
+        renderDmShopDOM();
+        renderChallengesDOM();
+        renderMultiverseDOM();
+        updateUI();
+        document.getElementById('save-io-modal').classList.add('hidden');
+        showToast('📥 セーブデータを正常に読み込みました！', 'success');
+      } catch (e) {
+        showToast('⚠️ セーブコードの形式が正しくありません', 'warn');
+      }
+    }
+
+    // ============================================================================
+    // 11. イベントリスナー設定＆メインゲームループ
+    // ============================================================================
+    function initEvents() {
+      window.addEventListener('resize', resizeCanvas);
+
+      // 銀河キャンバスクリック／タップ
+      canvas.addEventListener('pointerdown', (e) => {
+        handleCanvasClick(e.clientX, e.clientY);
+      });
+
+      // タブ切替
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('hidden', c.id !== `tab-${target}`));
+
+          if (target === 'facilities') updateFacilitiesDOM();
+          if (target === 'elements') updateElementsDOM();
+          if (target === 'skills') renderConstellationTree();
+          if (target === 'expedition') { renderExpeditionsDOM(); renderArtifactsDOM(); }
+          if (target === 'codex') { updateCodexDOM(); updateAchievementsDOM(); }
+          if (target === 'prestige') { updateGalaxyFormsDOM(); renderDmShopDOM(); renderChallengesDOM(); renderMultiverseDOM(); }
+        });
+      });
+
+      // まとめ買い倍率切替
+      document.querySelectorAll('.mult-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.buyMultiplier = btn.dataset.mult === 'max' ? 'max' : Number(btn.dataset.mult);
+          document.querySelectorAll('.mult-btn').forEach(b => {
+            const active = String(state.buyMultiplier) === b.dataset.mult;
+            b.className = active
+              ? 'mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition'
+              : 'mult-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+          });
+          updateFacilitiesDOM();
+        });
+      });
+
+      // 重元素精製
+      document.getElementById('btn-refine-1').addEventListener('click', () => refineHeavyElements('1'));
+      document.getElementById('btn-refine-max').addEventListener('click', () => refineHeavyElements('max'));
+
+      // 星座マップのドラッグパン＆ズーム
+      const vp = document.getElementById('constellation-viewport');
+      let dragging = false;
+      let startX = 0, startY = 0;
+
+      vp.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        startX = e.clientX - mapPanX;
+        startY = e.clientY - mapPanY;
+        vp.setPointerCapture(e.pointerId);
+      });
+      vp.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        mapPanX = e.clientX - startX;
+        mapPanY = e.clientY - startY;
+        applyConstellationTransform();
+      });
+      vp.addEventListener('pointerup', () => { dragging = false; });
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        mapZoom = Math.min(1.8, Math.max(0.4, mapZoom + delta));
+        applyConstellationTransform();
+      }, { passive: false });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        mapZoom = Math.min(1.8, mapZoom + 0.15);
+        applyConstellationTransform();
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        mapZoom = Math.max(0.4, mapZoom - 0.15);
+        applyConstellationTransform();
+      });
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+        mapPanX = 0; mapPanY = 0; mapZoom = 0.95;
+        applyConstellationTransform();
+      });
+      document.getElementById('btn-focus-affordable').addEventListener('click', focusAffordableNode);
+      document.getElementById('btn-bulk-unlock').addEventListener('click', bulkUnlockSkills);
+      document.getElementById('btn-unlock-skill').addEventListener('click', unlockSelectedSkill);
+
+      // 超新星・ビッグバン・探査・チャレンジ
+      document.getElementById('btn-supernova').addEventListener('click', triggerSupernova);
+      document.getElementById('btn-big-bang').addEventListener('click', performBigBang);
+      document.getElementById('btn-claim-expedition').addEventListener('click', claimExpedition);
+      document.getElementById('btn-challenge-complete').addEventListener('click', completeChallenge);
+      document.getElementById('btn-challenge-abandon').addEventListener('click', abandonChallenge);
+
+      // モーダル操作
+      document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('modal-confirm').addEventListener('click', () => {
+        const fn = pendingModalAction;
+        closeConfirmModal();
+        if (fn) fn();
+      });
+
+      // 遊び方・シェアモーダル
+      document.getElementById('btn-help').addEventListener('click', () => {
+        document.getElementById('help-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-help-close').addEventListener('click', () => {
+        document.getElementById('help-modal').classList.add('hidden');
+      });
+      document.getElementById('help-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'help-modal') e.target.classList.add('hidden');
+      });
+
+      document.getElementById('btn-share').addEventListener('click', () => {
+        const formDef = GALAXY_FORMS.find(f => f.id === state.activeForm) || GALAXY_FORMS[0];
+        const shareText = `🌌 ASTRA GENESIS - 星屑から銀河へ\n形態: ${formDef.icon}${formDef.name} | 総天体数: ${getTotalBodies().toLocaleString()}\n星屑生産: +${formatNumber(getTotalSPS())}/秒 | 転生: ${state.rebirths}回\n#ASTRAGENESIS #ブラウザゲーム`;
+        document.getElementById('share-textarea').value = shareText;
+        const pageUrl = window.location.href.startsWith('http') ? window.location.href : '';
+        const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}${pageUrl ? `&url=${encodeURIComponent(pageUrl)}` : ''}`;
+        document.getElementById('btn-share-x').href = intentUrl;
+        document.getElementById('share-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-share-close').addEventListener('click', () => {
+        document.getElementById('share-modal').classList.add('hidden');
+      });
+      document.getElementById('share-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'share-modal') e.target.classList.add('hidden');
+      });
+      document.getElementById('btn-share-copy').addEventListener('click', () => {
+        const ta = document.getElementById('share-textarea');
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('📋 シェア用テキストをコピーしました！', 'success');
+        } catch (e) {
+          showToast('コピーに失敗しました', 'warn');
+        }
+      });
+
+      // セーブデータ移行モーダル
+      document.getElementById('btn-save').addEventListener('click', () => saveGame(true));
+      document.getElementById('btn-save-io').addEventListener('click', openSaveIOModal);
+      document.getElementById('btn-save-io-close').addEventListener('click', () => {
+        document.getElementById('save-io-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-export-copy').addEventListener('click', copyExportCode);
+      document.getElementById('btn-import-apply').addEventListener('click', importSaveCode);
+
+      // BGM ON/OFF
+      const bgmBtn = document.getElementById('btn-bgm');
+      const syncBgmBtn = (on) => {
+        bgmBtn.classList.toggle('text-emerald-300', on);
+        bgmBtn.classList.toggle('border-emerald-500/50', on);
+        bgmBtn.classList.toggle('text-slate-400', !on);
+      };
+      syncBgmBtn(sound.bgmEnabled);
+      bgmBtn.addEventListener('click', () => {
+        const on = sound.toggleBGM();
+        state.bgmEnabled = on;
+        syncBgmBtn(on);
+        showToast(on ? '🎵 アンビエント宇宙BGMをONにしました' : '🎵 宇宙BGMをOFFにしました', 'info');
+      });
+
+      // 効果音 ON/OFF
+      const soundBtn = document.getElementById('btn-sound');
+      const syncSoundBtn = (on) => {
+        soundBtn.textContent = on ? '🔊' : '🔇';
+        soundBtn.classList.toggle('text-sky-300', on);
+        soundBtn.classList.toggle('text-slate-500', !on);
+      };
+      syncSoundBtn(sound.enabled);
+      soundBtn.addEventListener('click', () => {
+        const on = sound.toggle();
+        state.soundEnabled = on;
+        syncSoundBtn(on);
+      });
+
+      // データ初期化
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        openConfirmModal(
+          '⚠️ データを完全に初期化しますか？',
+          'ダークマター・銀河団・宇宙遺物を含むすべての進行データが削除されます。この操作は取り消せません。',
+          () => {
+            localStorage.removeItem(SAVE_KEY);
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            state.skillTree = createInitialSkillTree();
+            recalculateSkillBonuses();
+            syncGalaxyVisualStars(true);
+            initCodexAndAchDOM();
+            updateFacilitiesDOM();
+            updateElementsDOM();
+            updateGalaxyFormsDOM();
+            updateCodexDOM();
+            updateAchievementsDOM();
+            renderConstellationTree();
+            renderExpeditionsDOM();
+            renderArtifactsDOM();
+            renderDmShopDOM();
+            renderChallengesDOM();
+            renderMultiverseDOM();
+            updateUI();
+            showToast('宇宙を初期状態にリセットしました', 'info');
+          }
+        );
+      });
+    }
+
+    let lastFrameTime = performance.now();
+    let uiRefreshTimer = 0;
+    let autoBuyerTimer = 0;
+    let shootingStarTimer = 16;
+    let cosmicEventTimer = 38;
+
+    function gameLoop(now) {
+      const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      const sps = getTotalSPS();
+      if (sps > 0) addStardust(sps * dt);
+
+      if (supernovaTimer > 0) {
+        supernovaTimer = Math.max(0, supernovaTimer - dt);
+        if (supernovaTimer === 0) document.getElementById('canvas-wrapper').classList.remove('supernova-active');
+      }
+      if (supernovaCooldown > 0) supernovaCooldown = Math.max(0, supernovaCooldown - dt);
+      if (stabilizedBuffTimer > 0) stabilizedBuffTimer = Math.max(0, stabilizedBuffTimer - dt);
+      if (lensBuffTimer > 0) {
+        lensBuffTimer = Math.max(0, lensBuffTimer - dt);
+        if (lensBuffTimer === 0) document.getElementById('canvas-wrapper').classList.remove('lens-active');
+      }
+
+      // 自動化1：オートバイヤー
+      if (hasDmUpgrade('auto_buyer') && state.automation.autoBuyer) {
+        autoBuyerTimer += dt;
+        if (autoBuyerTimer >= 1.0) {
+          autoBuyerTimer = 0;
+          for (let i = FACILITIES_DATA.length - 1; i >= 0; i--) {
+            const f = FACILITIES_DATA[i];
+            const prevUnlocked = i === 0 || (state.facilities[FACILITIES_DATA[i - 1].id] > 0 || state.facilities[f.id] > 0);
+            if (!prevUnlocked) continue;
+            const cost = getFacilityCost(f.id, 1);
+            if (state.stardust >= cost) {
+              state.stardust -= cost;
+              state.facilities[f.id] = (state.facilities[f.id] || 0) + 1;
+              syncGalaxyVisualStars();
+              break;
+            }
+          }
+        }
+      }
+
+      // 自動化2：自動重力捕捉
+      if (hasDmUpgrade('auto_star') && state.automation.autoStar && shootingStars.length > 0) {
+        const s = shootingStars.pop();
+        const art = getArtifactBonuses();
+        const bonus = Math.max(getClickPower() * 25, getTotalSPS() * 20, 250) * skillBonuses.eventRewardMult * art.eventMult;
+        addStardust(bonus);
+        state.stats.shootingStarsCaught++;
+        createBurstParticles(s.x, s.y, '#fbbf24', 18);
+        updateShootingStarHint();
+      }
+
+      // 流れ星＆突発イベント
+      if (state.activeChallenge !== 'lone_nebula') {
+        shootingStarTimer -= dt;
+        if (shootingStarTimer <= 0) {
+          spawnShootingStar();
+          shootingStarTimer = (30 / skillBonuses.shootingStarFreqMult) + Math.random() * 10;
+        }
+
+        cosmicEventTimer -= dt;
+        if (cosmicEventTimer <= 0) {
+          if (Math.random() < 0.6) spawnRedGiantEvent();
+          else spawnGravityLensEvent();
+          cosmicEventTimer = 45 + Math.random() * 25;
+        }
+      }
+
+      renderGalaxyCanvas(dt, now / 1000);
+
+      uiRefreshTimer += dt;
+      if (uiRefreshTimer >= 0.1) {
+        uiRefreshTimer = 0;
+        checkUnlocks();
+        updateUI();
+        if (!document.getElementById('tab-facilities').classList.contains('hidden')) updateFacilitiesDOM();
+        if (!document.getElementById('tab-elements').classList.contains('hidden')) updateElementsDOM();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      loadGame();
+      resizeCanvas();
+      syncGalaxyVisualStars(true);
+      initEvents();
+
+      initFacilitiesDOM();
+      initElementsDOM();
+      initGalaxyFormsDOM();
+      initCodexAndAchDOM();
+
+      updateFacilitiesDOM();
+      updateElementsDOM();
+      updateGalaxyFormsDOM();
+      updateCodexDOM();
+      updateAchievementsDOM();
+      renderConstellationTree();
+      renderExpeditionsDOM();
+      renderArtifactsDOM();
+      renderDmShopDOM();
+      renderChallengesDOM();
+      renderMultiverseDOM();
+      updateUI();
+
+      setInterval(() => saveGame(false), 15000);
+      lastFrameTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
