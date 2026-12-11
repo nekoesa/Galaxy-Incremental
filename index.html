@@ -99,6 +99,10 @@
     }
 
     /* 星座マップのノード演出 */
+    #constellation-viewport {
+      contain: layout paint;
+      clip-path: inset(0);
+    }
     .skill-node {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -1006,8 +1010,27 @@
     // ============================================================================
     // 4. フォーマット・通知・モーダルユーティリティ
     // ============================================================================
+    // JavaScriptのNumber型でInfinity/NaNを絶対に起こさないための安全上限
+    const MAX_SAFE_NUM = 1e300;
+
+    function safeNum(num, fallback = 0) {
+      if (typeof num !== 'number' || Number.isNaN(num)) return fallback;
+      if (!Number.isFinite(num)) return num > 0 ? MAX_SAFE_NUM : fallback;
+      if (num > MAX_SAFE_NUM) return MAX_SAFE_NUM;
+      if (num < 0) return 0;
+      return num;
+    }
+
+    // 巨大倍率を緩やかに減衰させ、無限進行してもオーバーフローさせないソフトキャップ
+    function applySoftCap(val, start = 1e15, power = 0.65) {
+      const safeVal = safeNum(val, 1);
+      if (safeVal <= start) return safeVal;
+      return safeNum(start * Math.pow(safeVal / start, power), MAX_SAFE_NUM);
+    }
+
     function formatNumber(num) {
-      if (!isFinite(num) || isNaN(num)) return '0';
+      if (typeof num !== 'number' || Number.isNaN(num)) return '0';
+      if (!Number.isFinite(num) || num >= MAX_SAFE_NUM) return 'MAX (1e300+)';
       if (num < 1000) return num < 10 && num % 1 !== 0 ? num.toFixed(1) : Math.floor(num).toLocaleString();
       const suffixes = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
       const tier = Math.floor(Math.log10(Math.abs(num)) / 3);
@@ -1076,7 +1099,10 @@
       const isFork = (depth % 3 === 0) || Math.random() < forkChance;
 
       const unlockedCount = state.skillTree ? getUnlockedSkillCount() : 0;
-      const baseCost = Math.floor(120 * Math.pow(2.25, depth - 1) * Math.pow(1.07, unlockedCount) * (isRare ? 1.8 : 1));
+      // 対数スケールで指数爆発を抑え、高深度でもオーバーフローしないコスト計算
+      const depthExp = Math.min(260, (depth - 1) * Math.log10(1.85) + unlockedCount * Math.log10(1.045));
+      const rawCost = 120 * Math.pow(10, depthExp) * (isRare ? 1.8 : 1);
+      const baseCost = Math.floor(Math.min(MAX_SAFE_NUM * 0.1, safeNum(rawCost, 120)));
 
       let effect = {};
       let name = '';
@@ -1241,22 +1267,30 @@
           if (!n.unlocked || !n.effect) return;
           const e = n.effect;
           switch (e.type) {
-            case 'global_mult': b.globalMult *= (1 + e.value / 100); break;
-            case 'auto_mult': b.autoMult *= (1 + e.value / 100); break;
-            case 'click_mult': b.clickMult *= (1 + e.value / 100); break;
-            case 'click_sps': b.clickFromSps += e.value / 100; break;
-            case 'cost_discount': b.costDiscount *= (1 - e.value / 100); break;
-            case 'he_discount': b.heDiscount *= (1 - e.value / 100); break;
-            case 'event_reward': b.eventRewardMult *= (1 + e.value / 100); b.shootingStarFreqMult *= 1.08; break;
-            case 'dm_mult': b.dmMult *= (1 + e.value / 100); break;
+            case 'global_mult': b.globalMult = safeNum(b.globalMult * (1 + e.value / 100), MAX_SAFE_NUM); break;
+            case 'auto_mult': b.autoMult = safeNum(b.autoMult * (1 + e.value / 100), MAX_SAFE_NUM); break;
+            case 'click_mult': b.clickMult = safeNum(b.clickMult * (1 + e.value / 100), MAX_SAFE_NUM); break;
+            case 'click_sps': b.clickFromSps = Math.min(100, b.clickFromSps + e.value / 100); break;
+            case 'cost_discount': b.costDiscount = Math.max(0.05, b.costDiscount * (1 - e.value / 100)); break;
+            case 'he_discount': b.heDiscount = Math.max(0.05, b.heDiscount * (1 - e.value / 100)); break;
+            case 'event_reward':
+              b.eventRewardMult = safeNum(b.eventRewardMult * (1 + e.value / 100), 1e120);
+              b.shootingStarFreqMult = Math.min(10, b.shootingStarFreqMult * 1.08);
+              break;
+            case 'dm_mult': b.dmMult = safeNum(b.dmMult * (1 + e.value / 100), 1e120); break;
             case 'supernova_unlock': b.supernovaUnlocked = true; break;
-            case 'supernova_boost': b.supernovaMultBonus += e.value; break;
+            case 'supernova_boost': b.supernovaMultBonus = Math.min(1000, b.supernovaMultBonus + e.value); break;
             case 'facility_mult':
-              b.facilityMults[e.facilityId] = (b.facilityMults[e.facilityId] || 1) * (1 + e.value / 100);
+              b.facilityMults[e.facilityId] = safeNum((b.facilityMults[e.facilityId] || 1) * (1 + e.value / 100), 1e120);
               break;
           }
         });
       }
+      // 過度なインフレによるInfinity化を防ぐためソフトキャップを適用
+      b.globalMult = applySoftCap(b.globalMult, 1e18, 0.65);
+      b.autoMult = applySoftCap(b.autoMult, 1e18, 0.65);
+      b.clickMult = applySoftCap(b.clickMult, 1e18, 0.65);
+      b.dmMult = applySoftCap(b.dmMult, 1e12, 0.6);
       skillBonuses = b;
     }
 
@@ -1343,7 +1377,7 @@
       if (state.activeChallenge === 'lone_nebula') mult *= 0.5;
       if (stabilizedBuffTimer > 0) mult *= 3;
       if (state.activeForm === 'spiral') mult *= 1.10;
-      return mult;
+      return safeNum(mult, 1);
     }
 
     function getFacilityProduction(facilityId) {
@@ -1362,12 +1396,12 @@
       if (skillBonuses.facilityMults[facilityId]) {
         prod *= skillBonuses.facilityMults[facilityId];
       }
-      return prod * getGlobalMultiplier();
+      return safeNum(prod * getGlobalMultiplier(), 0);
     }
 
     function getTotalSPS() {
       let total = 0;
-      for (const f of FACILITIES_DATA) total += getFacilityProduction(f.id);
+      for (const f of FACILITIES_DATA) total = safeNum(total + getFacilityProduction(f.id), MAX_SAFE_NUM);
       return total;
     }
 
@@ -1381,7 +1415,7 @@
 
       const totalClickFromSps = skillBonuses.clickFromSps + art.clickFromSps;
       if (totalClickFromSps > 0) power += getTotalSPS() * totalClickFromSps;
-      return Math.max(1, power);
+      return Math.max(1, safeNum(power, 1));
     }
 
     function getCostDiscount() {
@@ -1402,10 +1436,10 @@
       const discount = getCostDiscount();
 
       if (amount === 1) {
-        return Math.floor(def.baseCost * Math.pow(growthRate, owned) * discount);
+        return Math.floor(safeNum(def.baseCost * Math.pow(growthRate, owned) * discount, MAX_SAFE_NUM));
       }
-      const firstCost = def.baseCost * Math.pow(growthRate, owned) * discount;
-      return Math.floor(firstCost * (Math.pow(growthRate, amount) - 1) / (growthRate - 1));
+      const firstCost = safeNum(def.baseCost * Math.pow(growthRate, owned) * discount, MAX_SAFE_NUM);
+      return Math.floor(safeNum(firstCost * (Math.pow(growthRate, amount) - 1) / (growthRate - 1), MAX_SAFE_NUM));
     }
 
     function getMaxBuyable(facilityId) {
@@ -1422,7 +1456,14 @@
 
     function getHeRefineCost() {
       const art = getArtifactBonuses();
-      return Math.max(100, Math.floor(5000 * Math.pow(1.18, state.totalHeRefined) * skillBonuses.heDiscount * art.heDiscount));
+      return Math.max(100, Math.floor(safeNum(5000 * Math.pow(1.18, state.totalHeRefined) * skillBonuses.heDiscount * art.heDiscount, MAX_SAFE_NUM)));
+    }
+
+    function getHeBulkCost(amount) {
+      if (amount <= 0) return 0;
+      const first = getHeRefineCost();
+      const r = 1.18;
+      return Math.floor(safeNum(first * (Math.pow(r, amount) - 1) / (r - 1), MAX_SAFE_NUM));
     }
 
     function getHeBulkCost(amount) {
@@ -1445,7 +1486,15 @@
       let dm = Math.floor(Math.pow(state.runStardust / 1000000, 0.55));
       let dmMult = (1 + (state.unlockedCodex.length * 0.10)) * skillBonuses.dmMult * art.dmMult;
       if (state.activeForm === 'ring') dmMult *= 1.25;
-      return Math.max(1, Math.floor(dm * dmMult));
+      return Math.max(1, Math.floor(safeNum(dm * dmMult, 1)));
+    }
+
+    function addStardust(amount) {
+      const safeAmt = safeNum(amount, 0);
+      if (safeAmt <= 0) return;
+      state.stardust = safeNum(state.stardust + safeAmt, MAX_SAFE_NUM);
+      state.runStardust = safeNum(state.runStardust + safeAmt, MAX_SAFE_NUM);
+      state.totalStardust = safeNum(state.totalStardust + safeAmt, MAX_SAFE_NUM);
     }
 
     function addStardust(amount) {
@@ -2951,6 +3000,19 @@
       if (!state.skillTree || !state.skillTree.nodes || !state.skillTree.nodes['node_0']) {
         state.skillTree = createInitialSkillTree();
         state.selectedSkillId = 'node_0';
+      } else {
+        // 既存セーブデータでオーバーフローした数値・コストを自動修復
+        state.stardust = safeNum(state.stardust, 0);
+        state.runStardust = safeNum(state.runStardust, 0);
+        state.totalStardust = safeNum(state.totalStardust, 0);
+        state.darkMatter = safeNum(state.darkMatter, 0);
+        state.heavyElements = safeNum(state.heavyElements, 0);
+        Object.values(state.skillTree.nodes).forEach(n => {
+          if (n.depth > 0 && (typeof n.cost !== 'number' || !Number.isFinite(n.cost) || n.cost <= 0 || n.cost > MAX_SAFE_NUM * 0.1)) {
+            const depthExp = Math.min(260, (n.depth - 1) * Math.log10(1.85));
+            n.cost = Math.floor(Math.min(MAX_SAFE_NUM * 0.1, 120 * Math.pow(10, depthExp) * (n.isRare ? 1.8 : 1)));
+          }
+        });
       }
       recalculateSkillBonuses();
       sound.enabled = state.soundEnabled !== false;
@@ -3100,12 +3162,16 @@
       vp.addEventListener('wheel', (e) => {
         e.preventDefault();
         const delta = e.deltaY < 0 ? 0.1 : -0.1;
-        mapZoom = Math.min(1.8, Math.max(0.4, mapZoom + delta));
+        mapZoom = Math.min(1.8, Math.max(0.15, mapZoom + delta));
         applyConstellationTransform();
       }, { passive: false });
 
       document.getElementById('btn-zoom-in').addEventListener('click', () => {
         mapZoom = Math.min(1.8, mapZoom + 0.15);
+        applyConstellationTransform();
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        mapZoom = Math.max(0.15, mapZoom - 0.15);
         applyConstellationTransform();
       });
       document.getElementById('btn-zoom-out').addEventListener('click', () => {
